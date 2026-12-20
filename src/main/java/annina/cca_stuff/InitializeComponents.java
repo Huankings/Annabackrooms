@@ -1,0 +1,49 @@
+package annina.cca_stuff;
+
+import annina.SPBRevamped;
+import annina.entity.custom.SkinWalkerEntity;
+import annina.entity.custom.SmilerEntity;
+import org.ladysnake.cca.api.v3.component.ComponentKey;
+import org.ladysnake.cca.api.v3.component.ComponentRegistry;
+import org.ladysnake.cca.api.v3.entity.EntityComponentFactoryRegistry;
+import org.ladysnake.cca.api.v3.entity.EntityComponentInitializer;
+import org.ladysnake.cca.api.v3.entity.RespawnCopyStrategy;
+import org.ladysnake.cca.api.v3.world.WorldComponentFactoryRegistry;
+import org.ladysnake.cca.api.v3.world.WorldComponentInitializer;
+import net.minecraft.util.Identifier;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+
+public class InitializeComponents implements EntityComponentInitializer, WorldComponentInitializer {
+    public static final ComponentKey<PlayerComponent> PLAYER = ComponentRegistry.getOrCreate(Identifier.of(SPBRevamped.MOD_ID, "player"), PlayerComponent.class);
+    public static final ComponentKey<WorldEvents> EVENTS = ComponentRegistry.getOrCreate(Identifier.of(SPBRevamped.MOD_ID, "events"), WorldEvents.class);
+    public static final ComponentKey<SkinWalkerComponent> SKIN_WALKER = ComponentRegistry.getOrCreate(Identifier.of(SPBRevamped.MOD_ID, "skw"), SkinWalkerComponent.class);
+    public static final ComponentKey<SmilerComponent> SMILER = ComponentRegistry.getOrCreate(Identifier.of(SPBRevamped.MOD_ID, "smi"), SmilerComponent.class);
+
+
+    @Override
+    public void registerEntityComponentFactories(EntityComponentFactoryRegistry registry) {
+        registry.registerForPlayers(PLAYER, PlayerComponent::new, RespawnCopyStrategy.ALWAYS_COPY);
+        registry.registerFor(SkinWalkerEntity.class, SKIN_WALKER, SkinWalkerComponent::new);
+        registry.registerFor(SmilerEntity.class, SMILER, SmilerComponent::new);
+        // 正常离线时先清理替身和旁观视角。非正常停服则在下次登录时修正保存在 NBT 的玩家状态。
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            var player = handler.player;
+            EVENTS.get(player.getWorld()).releaseIfCaptured(player);
+            PLAYER.get(player).cancelTransition();
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            var player = handler.player;
+            if (!EVENTS.get(player.getWorld()).isCapturedPlayer(player)) WorldEvents.restorePlayer(player);
+        });
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
+            EVENTS.get(origin).releaseIfCaptured(player);
+            PLAYER.get(player).cancelTransition();
+        });
+    }
+
+    @Override
+    public void registerWorldComponentFactories(WorldComponentFactoryRegistry registry) {
+        registry.register(EVENTS, WorldEvents::new);
+    }
+}

@@ -1,0 +1,11 @@
+accessWidener v2 named
+accessible method net/minecraft/client/render/Camera setRotation (FF)V
+accessible field net/minecraft/world/chunk/Chunk blockEntityNbts Ljava/util/Map;
+accessible field net/minecraft/client/sound/SoundSystem sounds Lcom/google/common/collect/Multimap;
+accessible field net/minecraft/client/sound/SoundManager soundSystem Lnet/minecraft/client/sound/SoundSystem;
+accessible method net/minecraft/client/texture/SpriteAtlasTexture getHeight ()I
+accessible method net/minecraft/client/texture/SpriteAtlasTexture getWidth ()I
+accessible field net/minecraft/structure/StructureTemplate blockInfoLists Ljava/util/List;
+accessible class net/minecraft/client/render/RenderLayer$MultiPhase
+accessible class net/minecraft/client/render/RenderLayer$MultiPhaseParameters
+accessible method net/minecraft/client/render/RenderLayer of (Ljava/lang/String;Lnet/minecraft/client/render/VertexFormat;Lnet/minecraft/client/render/VertexFormat$DrawMode;IZZLnet/minecraft/client/render/RenderLayer$MultiPhaseParameters;)Lnet/minecraft/client/render/RenderLayer$MultiPhase;

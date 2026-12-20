@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "spb-revamped",
+  "version": "${version}",
+  "name": "SP-Backrooms Revamped",
+  "description": "Spacepotato's Found Footage Mod",
+  "authors": [
+    "SpacePotato",
+    "Herr Chaos",
+    "MetaOne - Russian Translation"
+  ],
+  "contact": {
+    "YouTube": "https://www.youtube.com/@SpacePotatoee"
+  },
+  "license": "LGPL-3.0-only",
+  "icon": "assets/spb-revamped/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "annina.SPBRevamped"
+    ],
+    "client": [
+      "annina.SPBRevampedClient"
+    ],
+    "fabric-datagen": [
+      "annina.SPBRevampedDataGenerator"
+    ],
+    "cardinal-components": [
+      "annina.cca_stuff.InitializeComponents"
+    ],
+    "modmenu": [
+      "annina.init.ModMenuMenu"
+    ],
+    "voicechat": [
+      "annina.sounds.voicechat.BackroomsVoicechatPlugin"
+    ]
+  },
+  "custom": {
+    "cardinal-components": [
+      "spb-revamped:player",
+      "spb-revamped:events",
+      "spb-revamped:skw",
+      "spb-revamped:smi"
+    ],
+    "modmenu": {
+      "links": {
+        "My Youtube": "https://www.youtube.com/@SpacePotatoee",
+        "Join the Discord!": "https://discord.gg/z3sfGTdjEn"
+      },
+      "update_checker": false
+    }
+  },
+  "mixins": [
+    "spb-revamped.mixins.json"
+  ],
+  "accessWidener": "spb-revamped.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=0.116.7+1.21.1",
+    "voicechat": ">=1.21.1-2.6.4",
+    "geckolib": ">=4.7.6",
+    "veil": "1.0.0.150"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "breaks": {
+    "sodium": "*",
+    "create": "*",
+    "iris": "*",
+    "optifine": "*",
+    "lithium": "*",
+    "phosphor": "*",
+    "indium": "*",
+    "modern_industrialization": "*"
+  }
+}

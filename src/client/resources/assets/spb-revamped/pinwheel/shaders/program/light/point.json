@@ -1,0 +1,10 @@
+{
+  "vertex": "veil:light/point",
+  "fragment": "spb-revamped:light/point",
+  "textures": {
+    "ShadowSampler": {
+      "type": "framebuffer",
+      "name": "spb-revamped:shadowmap:depth"
+    }
+  }
+}

@@ -1,0 +1,183 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.15.5'
+}
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+// 通用代码禁止直接引用客户端类，两套源码共同打包。
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        "spb-revamped" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+    accessWidenerPath = file('src/main/resources/spb-revamped.accesswidener')
+}
+fabricApi {
+    configureDataGeneration {
+        modId = 'spb-revamped'
+        client = true
+        outputDirectory = file('src/client/generated')
+        addToResources = false
+    }
+}
+sourceSets.client.resources.srcDir 'src/client/generated'
+repositories {
+    flatDir { dirs "libs" }
+    maven { url = 'https://maven.ladysnake.org/releases' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+    maven { url = 'https://maven.maxhenkel.de/repository/public' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+// 联机目录只收集正式版依赖，避免把开发映射、sources 或已内嵌的库重复放入 mods。
+configurations {
+    playtestMods {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+dependencies {
+    playtestMods "net.fabricmc.fabric-api:fabric-api:$fabric_version"
+    playtestMods "maven.modrinth:simple-voice-chat:fabric-$voicechat_version"
+    playtestMods files("libs/geckolib-fabric-$minecraft_version-${geckolib_version}.jar")
+
+    minecraft "com.mojang:minecraft:$minecraft_version"
+    mappings "net.fabricmc:yarn:$yarn_mappings:v2"
+    testImplementation "junit:junit:4.13.2"
+    // 可选兼容层只在编译时使用，测试目录不携带 Sound Physics。
+    modCompileOnly files("libs/sound-physics-remastered-fabric-1.21.1-1.4.15.jar")
+    modImplementation "net.fabricmc:fabric-loader:$loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$fabric_version"
+    ['base', 'entity', 'world'].each { part ->
+        modImplementation include("org.ladysnake.cardinal-components-api:cardinal-components-$part:$cca_version")
+    }
+    modImplementation include("maven.modrinth:midnightlib:$midnightlib_version")
+    modClientImplementation "com.terraformersmc:modmenu:$modmenu_version"
+    modImplementation "maven.modrinth:simple-voice-chat:fabric-$voicechat_version"
+    modImplementation "de.maxhenkel.voicechat:voicechat-api:$voicechat_api_version"
+    modImplementation files("libs/geckolib-fabric-$minecraft_version-${geckolib_version}.jar")
+    modImplementation files("libs/veil-fabric-$minecraft_version-${veil_version}.jar")
+    // Loom 在开发环境不会为本地 mod 文件展开内嵌的 Molang 和 ImGui 库。
+    // 发行包保留 Veil 自带的嵌套结构，避免再打包第二份。
+    localRuntime files(zipTree("libs/veil-fabric-$minecraft_version-${veil_version}.jar").matching {
+        include 'META-INF/jars/*.jar'
+    })
+    include "foundry.veil:veil-fabric-$minecraft_version:$veil_version"
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching("fabric.mod.json") { expand version: project.version }
+}
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '1500'])
+}
+jar { from('LICENSE') { rename { 'LICENSE-spb-revamped' } } }
+
+// 使用 1.21.1 自身的编解码器和结构读取器验证数据。测试类不会进入发行包。
+tasks.register('checkLayouts', JavaExec) {
+    group = 'verification'
+    systemProperty 'stdout.encoding', 'UTF-8'
+    systemProperty 'stderr.encoding', 'UTF-8'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'annina.test.LayoutBootstrap'
+    maxHeapSize = '1G'
+    workingDir = layout.buildDirectory.dir('layout-check').get().asFile
+    args file('src/main/resources/data/spb-revamped').absolutePath
+    doFirst { workingDir.mkdirs() }
+}
+
+tasks.register('checkPlayerState', JavaExec) {
+    group = 'verification'
+    systemProperty 'stdout.encoding', 'UTF-8'
+    systemProperty 'stderr.encoding', 'UTF-8'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'annina.test.AnninaEntityCheck'
+    workingDir = layout.buildDirectory.dir('state-check').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+
+tasks.named('check') {
+    dependsOn 'checkLayouts', 'checkPlayerState'
+}
+
+tasks.register('preparePlaytest', Sync) {
+    group = 'build'
+    dependsOn remapJar
+    from(tasks.named('remapJar'))
+    from(configurations.playtestMods)
+    into(layout.buildDirectory.dir('playtest/mods'))
+}
+
+// 对最终重映射产物做检查，防止客户端源码集、语言资源或内嵌库漏打包。
+tasks.register('checkDistribution') {
+    group = 'verification'
+    def release = tasks.named('remapJar').flatMap { it.archiveFile }
+    inputs.file(release)
+    dependsOn remapJar
+    doLast {
+        new java.util.zip.ZipFile(release.get().asFile).withCloseable { zip ->
+            def readJson = { path ->
+                def entry = zip.getEntry(path)
+                if (entry == null) throw new GradleException("发行包缺少 $path")
+                zip.getInputStream(entry).withCloseable { stream ->
+                    new groovy.json.JsonSlurper().parse(stream, "UTF-8")
+                }
+            }
+            def mod = readJson("fabric.mod.json")
+            def config = readJson("spb-revamped.mixins.json")
+            def names = mod.entrypoints.values().flatten() + [config.plugin]
+            names.addAll((config.mixins + config.client).collect { config.package + "." + it })
+            names.each { name ->
+                if (!name.startsWith('annina.') || !zip.getEntry(name.replace('.', '/') + '.class'))
+                    throw new GradleException("发行包入口或 Mixin 异常 $name")
+            }
+            mod.jars.each { dep ->
+                if (!zip.getEntry(dep.file)) throw new GradleException("缺少内嵌依赖 " + dep.file)
+            }
+            def en = readJson("assets/spb-revamped/lang/en_us.json")
+            def cn = readJson("assets/spb-revamped/lang/zh_cn.json")
+            if (en.keySet() != cn.keySet()) throw new GradleException('中英文语言键未对齐')
+            en.each { key, value ->
+                if (!cn[key]?.trim() || value.findAll(/%(?:[0-9]+\$)?[sd]/).sort() != cn[key].findAll(/%(?:[0-9]+\$)?[sd]/).sort())
+                    throw new GradleException("翻译或占位符异常 $key")
+            }
+            def count = zip.entries().findAll { it.name.startsWith('data/spb-revamped/structure/') && it.name.endsWith(".nbt") }.size()
+            if (count < 285) throw new GradleException("打包的结构数量不足 $count")
+            logger.lifecycle("发行包验证通过，含 $count 个结构，" + cn.size() + " 个中文键，" + mod.jars.size() + " 个内嵌依赖")
+        }
+    }
+}
+tasks.named('check') { dependsOn 'checkDistribution' }
+
+// Windows 的 java.exe 按本机代码页读取 Gradle 的 @argfile。在含中文的工程路径下，
+// 用临时的 ASCII URL 清单传递测试类路径，避免测试进程把已编译的类误报为找不到。
+if (System.getProperty('os.name').startsWith('Windows') && !java.nio.charset.StandardCharsets.US_ASCII.newEncoder().canEncode(rootDir.absolutePath)) {
+    tasks.named('test', Test) {
+        def runtimeFiles = classpath
+        def bridgeJar = new File(gradle.gradleUserHomeDir, ".tmp/annina-test-" + Integer.toHexString(rootDir.absolutePath.hashCode()) + ".jar")
+        inputs.files(runtimeFiles).withPropertyName('testRuntimeFiles').withNormalizer(ClasspathNormalizer)
+        classpath = files(bridgeJar)
+        doFirst {
+            bridgeJar.parentFile.mkdirs()
+            def manifest = new java.util.jar.Manifest()
+            manifest.mainAttributes.putValue('Manifest-Version', '1.0')
+            manifest.mainAttributes.putValue('Class-Path', runtimeFiles.files.collect { it.toURI().toASCIIString() }.join(' '))
+            new java.util.jar.JarOutputStream(new FileOutputStream(bridgeJar), manifest).close()
+        }
+    }
+}

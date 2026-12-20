@@ -1,0 +1,43 @@
+{
+  "vertex": "veil:blit_screen",
+  "fragment": "spb-revamped:vhs/water",
+  "definitions": [
+    "WATER_REFLECTIONS",
+    "BLOCK_REFLECTIONS",
+    "POOLROOMS",
+    "LEVEL324"
+  ],
+  "textures": {
+    "WaterTexture": "spb-revamped:textures/shaders/water_noise.png",
+    "CausticsTexture": "spb-revamped:textures/shaders/caustics3.png",
+    "NormalTexture": "spb-revamped:textures/shaders/water_normal.png",
+    "WaterDepth": {
+      "type": "framebuffer",
+      "name": "minecraft:main:depth"
+    },
+    "VanillaWater": {
+      "type": "framebuffer",
+      "name": "minecraft:main"
+    },
+    "OpaqueDepth": {
+      "type": "framebuffer",
+      "name": "spb-revamped:opaque_scene:depth"
+    },
+    "HandDepth": {
+      "type": "framebuffer",
+      "name": "veil:first_person:depth"
+    },
+    "UnderWaterBuffer": {
+      "type": "framebuffer",
+      "name": "spb-revamped:opaque_scene"
+    },
+    "ShadowSampler": {
+      "type": "framebuffer",
+      "name": "spb-revamped:shadowmap:depth"
+    },
+    "OpaqueNormalSampler": {
+      "type": "location",
+      "location": "veil:dynamic_buffer/normal"
+    }
+  }
+}
