@@ -3,9 +3,7 @@
   "fragment": "spb-revamped:vhs/water",
   "definitions": [
     "WATER_REFLECTIONS",
-    "BLOCK_REFLECTIONS",
-    "POOLROOMS",
-    "LEVEL324"
+    "BLOCK_REFLECTIONS"
   ],
   "textures": {
     "WaterTexture": "spb-revamped:textures/shaders/water_noise.png",

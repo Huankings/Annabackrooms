@@ -26,6 +26,8 @@ uniform mat4 orthographMatrix;
 uniform mat4 IShadowViewMatrix;
 uniform float sunsetTimer;
 uniform int blockReflections;
+uniform int RenderProfile;
+uniform int HasPoolShadow;
 uniform vec3 cameraBobOffset;
 
 in vec2 texCoord;
@@ -62,18 +64,18 @@ vec2 rayMarch(vec3 dir, vec3 origin, float ditherMult){
     vec4 projectedCoords = vec4(0.0);
     vec3 Direction = dir;
 
-    for(int i = 0; i <= maxSteps; i++) {
-        dist += rayStep + smoothstep(0.0, 1.0, float(i) / maxSteps);
+    int stride = RenderProfile == 2 ? 3 : 1;
+    for(int i = 0; i <= maxSteps; i += stride) {
+        dist += (rayStep + smoothstep(0.0, 1.0, float(i) / maxSteps)) * float(stride);
         Pos = origin + Direction * dist;
 
         projectedCoords = VeilCamera.ProjMat * vec4(Pos, 1.0);
         projectedCoords.xyz /= projectedCoords.w;
         projectedCoords = projectedCoords * 0.5 + 0.5;
-        posDepth = texture(WaterDepth, projectedCoords.xy).r;
-
         if (projectedCoords.x < 0.0 || projectedCoords.x > 1.0 || projectedCoords.y < 0.0 || projectedCoords.y > 1.0) {
             return vec2(-1.0);
         }
+        posDepth = texture(WaterDepth, projectedCoords.xy).r;
 
         dDepth = Pos.z - posDepth;
         //Hit
@@ -150,7 +152,7 @@ void main() {
     vec4 normal = vec4(0.0);
     vec4 normal2 = vec4(0.0);
     if (isReflective > 0.0 || opaqueMaterial == 18) {
-        #ifdef POOLROOMS
+            // 仅在池室由 VhsBlit 提交。
             vec3 playerSpace = mat3(VeilCamera.IViewMat) * viewPos;
             vec3 worldPos = playerSpace + cameraPos;
 
@@ -159,7 +161,7 @@ void main() {
             vec3 opaqueWorldPos = opaquePlayerSpace + VeilCamera.CameraPosition;
             vec3 shadowScreenSpace = getShadowCoords(opaquePlayerSpace, viewMatrix, orthographMatrix);
             float shadowDepth = shadowScreenSpace.z;
-            float shadowSampler = texture(ShadowSampler, shadowScreenSpace.xy).r;
+            float shadowSampler = HasPoolShadow == 0 ? 1.0 : texture(ShadowSampler, shadowScreenSpace.xy).r;
             float shadow = step(shadowDepth, shadowSampler);
 
             if(opaqueMaterial == 18 && !(isReflective > 0.0)) {
@@ -218,9 +220,6 @@ void main() {
                     fragColor += clamp(caustics, 0.0, 1.0) * 2.0;
                 }
             }
-        #else
-            fragColor = vec4(0.0);
-        #endif
     } else {
         fragColor = vec4(0.0);
     }

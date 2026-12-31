@@ -26,7 +26,8 @@ public abstract class LightRendererMixin {
         if (standard == null || !VeilShaders.LIGHT_POINT.equals(standard.getName())
                 || !ConfigStuff.enableShadows || !SPBRevampedClient.shouldRenderCameraEffect()
                 || SPBRevampedClient.camera == null || SPBRevampedClient.getCutsceneManager().fall
-                || !SPBRevampedClient.isInLevel(BackroomsLevels.LEVEL0_BACKROOMS_LEVEL)) return standard;
+                || !SPBRevampedClient.isInLevel(BackroomsLevels.LEVEL0_BACKROOMS_LEVEL)
+                || !ShadowMapRenderer.hasLevel0Shadow()) return standard;
         ShaderProgram program = VeilRenderSystem.renderer().getShaderManager().getShader(BACKROOMS_POINT);
         if (program == null) return standard;
         var pos = SPBRevampedClient.camera.getPos();

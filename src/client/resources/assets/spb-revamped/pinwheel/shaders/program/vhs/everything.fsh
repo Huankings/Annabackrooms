@@ -30,6 +30,10 @@ uniform vec2 Velocity;
 uniform int FogToggle;
 uniform int blackScreen;
 uniform int TogglePuddles;
+uniform int RenderProfile;
+uniform int HasPoolWater;
+uniform int IsLevel324;
+uniform int HasPoolShadow;
 uniform float GameTime;
 uniform float sunsetTimer;
 uniform vec3 shadowColor;
@@ -61,7 +65,6 @@ void main() {
 		vec4 handColor = texture(HandSampler, texCoord);
 
 		vec4 color = texture(DiffuseSampler0, texCoord);
-		vec4 water = texture(WaterSampler, texCoord);
 		float depth = texture(DepthSampler, texCoord).r;
 		float transparentDepth = texture(TransparentDepthSampler, texCoord).r;
 
@@ -100,7 +103,7 @@ void main() {
                 color = getPuddles(color, texCoord, vec4(worldToViewSpaceDirection(normalize(vec3(0.0,1.0,0.0))), 1.0), cameraBobOffset, DiffuseSampler0, TransparentDepthSampler, NoiseTexture, NoiseTexture2);
             }
 
-            #ifdef LEVEL324
+            if (IsLevel324 != 0) {
 
             vec2[MAX_PUDDLE_CENTERS] puddleCenters = vec2[MAX_PUDDLE_CENTERS](
                 vec2(300.0,  0.0),
@@ -159,7 +162,7 @@ void main() {
                     .95);
             }
 
-            #endif
+            }
 		}
 		#endif
 
@@ -173,6 +176,7 @@ void main() {
 		vec3 p;
 		if (FogToggle == 1) {
 			//Raymarching
+            int fogStride = RenderProfile == 0 ? 1 : (RenderProfile == 1 ? 2 : 4);
 			for (int i = 0; i < 100; i++) {
 				if (inside == false) {
 					if (worldDepth > 500.0) {
@@ -191,9 +195,11 @@ void main() {
 				}
 				else {
 					float noise = noise3D(p);
-					fog += 0.001 * noise;
+                    int steps = min(fogStride, 100 - i);
+					fog += 0.001 * noise * float(steps);
 					p = ro + rd * travDist;
-					travDist += 0.1;
+					travDist += 0.1 * float(steps);
+                    i += steps - 1;
 					if (travDist > worldDepth || fog >= 1.0 || travDist > 50.0 || p.y < 20.5) {
 						break;
 					}
@@ -203,15 +209,14 @@ void main() {
 		}
 		#endif
 
-		color.rgb = blend(color, water);
+        // 非池室时水面阶段不执行，不能读取上次进入池室的缓冲。
+        if (HasPoolWater != 0) color.rgb = blend(color, texture(WaterSampler, texCoord));
 
 		//Do this after the water
 		#ifdef VOLUMETRIC_LIGHT
-			#ifdef POOLROOMS
-				if(OpaqueMat != 15) {
-					color.rgb = getVolumetricLight(color, texCoord, transparentViewPos, ScreenSize, viewMatrix, orthographMatrix, ShadowSampler, sunsetTimer, shadowColor);
+				if(OpaqueMat != 15 && HasPoolWater != 0) {
+					color.rgb = getVolumetricLight(color, texCoord, transparentViewPos, ScreenSize, viewMatrix, orthographMatrix, ShadowSampler, sunsetTimer, shadowColor, HasPoolShadow, RenderProfile);
 				}
-			#endif
 		#endif
 
 		//Emergency Light. Need this to get it to shine easier

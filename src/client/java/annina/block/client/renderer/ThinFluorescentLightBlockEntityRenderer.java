@@ -1,22 +1,16 @@
 package annina.block.client.renderer;
 
-import annina.SPBRevamped;
-import annina.SPBRevampedClient;
 import annina.block.custom.ThinFluorescentLightBlock;
 import annina.block.entity.ThinFluorescentLightBlockEntity;
 import annina.compat.modmenu.ConfigStuff;
 import annina.render.RenderLayers;
-import foundry.veil.api.client.render.VeilRenderSystem;
-import foundry.veil.api.client.render.shader.program.ShaderProgram;
 import net.minecraft.block.enums.BlockFace;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix4f;
@@ -24,7 +18,6 @@ import org.joml.Matrix4f;
 import static net.minecraft.util.math.Direction.WEST;
 
 public class ThinFluorescentLightBlockEntityRenderer implements BlockEntityRenderer<ThinFluorescentLightBlockEntity> {
-    private static final Identifier SHADER = Identifier.of(SPBRevamped.MOD_ID, "light/fluorescent_light");
 
 
     public ThinFluorescentLightBlockEntityRenderer(BlockEntityRendererFactory.Context context){
@@ -34,20 +27,10 @@ public class ThinFluorescentLightBlockEntityRenderer implements BlockEntityRende
 
     @Override
     public void render(ThinFluorescentLightBlockEntity entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
-        MinecraftClient client = MinecraftClient.getInstance();
         boolean blackout = entity.getCurrentState().get(ThinFluorescentLightBlock.BLACKOUT);
         boolean on = entity.getCurrentState().get(ThinFluorescentLightBlock.ON);
 
-        ShaderProgram shader = VeilRenderSystem.setShader(SHADER);
-        if(shader == null){
-            return;
-        }
-
-        if(client.world != null) {
-            shader.setFloat("warAngle", SPBRevampedClient.getWarpTimer(client.world));
-        }
-
-        //don't render if blackout is active
+        // 扭曲角度由主渲染阶段统一设置，图层批量提交时再绑定着色器。
         if(blackout || !on) return;
 
         Direction facing = entity.getCurrentState().get(ThinFluorescentLightBlock.FACING);
@@ -67,9 +50,7 @@ public class ThinFluorescentLightBlockEntityRenderer implements BlockEntityRende
         matrices.translate(-0.5, -0.5, -0.5);
         Matrix4f matrix4f = matrices.peek().getPositionMatrix();
 
-        shader.bind();
         this.renderCube(entity, matrix4f, vertexConsumers.getBuffer(this.getLayer()));
-        ShaderProgram.unbind();
     }
 
     private void renderCube(ThinFluorescentLightBlockEntity entity, Matrix4f matrix, VertexConsumer buffer) {

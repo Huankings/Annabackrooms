@@ -1,5 +1,5 @@
 {
   "depth": false,
-  "autoClear": true,
+  "autoClear": false,
   "format": "RGBA8"
 }

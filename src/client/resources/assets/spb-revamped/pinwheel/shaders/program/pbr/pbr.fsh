@@ -27,6 +27,7 @@ const int MaxSteps = 75;
 
 uniform int VanillaLighting;
 uniform float AmbientBrightness;
+uniform int RenderProfile;
 out vec4 fragColor;
 
 void main() {
@@ -49,12 +50,12 @@ void main() {
         normalMap.rgb *= TBN;
     } else {
         vec3 dir = normalize(Pos);
-        vec3 worldNormal = abs(viewToWorldSpaceDirection(normal));
-
-
-//        float dist = 0;
+        // 近景保留高度纹理细节，远景加大步长，保持最远搜索深度一致。
+        float distanceToCamera = length(Pos);
+        int stride = RenderProfile == 0 ? 1 : (distanceToCamera > 10.0 ? 3 : 1);
+        if (RenderProfile == 2) stride = distanceToCamera > 7.0 ? 5 : 2;
         vec3 pos = vec3(0.0);
-        for(int i = 0; i < MaxSteps; i++) {
+        for(int i = 0; i < MaxSteps; i += stride) {
             pos = repWorldPos + dir * dist;
 
             vec3 texCoords = vec3(getAccurateUV(pos, normal), dist);
@@ -73,7 +74,7 @@ void main() {
                 break;
             }
 
-            dist += 0.001;
+            dist = min(0.075, dist + 0.001 * float(stride));
         }
     }
 

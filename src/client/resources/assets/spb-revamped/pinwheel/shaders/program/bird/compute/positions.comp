@@ -6,12 +6,11 @@ struct BirdData {
     vec3 rotation;
 };
 
-
-layout (std430, binding = 0) buffer BirdBuffer {
+layout(std430, binding = 0) readonly buffer PreviousBirds {
     BirdData birds[];
-} birdBuffer;
+} previousFrame;
 
-layout (std430, binding = 1) buffer IndirectBuffer {
+layout(std430, binding = 1) buffer IndirectBuffer {
     uint count;
     uint primCount;
     uint firstIndex;
@@ -19,112 +18,102 @@ layout (std430, binding = 1) buffer IndirectBuffer {
     uint baseInstance;
 } indirectBuffer;
 
-uniform vec3[14] FlockCenters;
+layout(std430, binding = 2) writeonly buffer NextBirds {
+    BirdData birds[];
+} nextFrame;
+
+layout(std430, binding = 3) writeonly buffer VisibleBirds {
+    BirdData birds[];
+} visibleFrame;
+
+uniform vec3 FlockCenters[14];
 uniform int FlockAmount;
 uniform int NumOfInstances;
+uniform int NeighborBudget;
+uniform int ResetBirds;
+uniform float StepScale;
 uniform float FrustumPlanes[24];
+uniform vec3 FrustumOrigin;
 
-const double MAX_DISTANCE = 2.0;
+layout(local_size_x = 8, local_size_y = 8) in;
 
-layout (local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
-
-float rand(vec2 co){
+float rand(vec2 co) {
     return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-vec3 getFixedDirection(vec3 direction, vec3 currentRotation) {
-    if (abs(dot(normalize(currentRotation), normalize(direction))) < 0.2) {
-        return direction + normalize(vec3(rand(vec2(direction.x, direction.y)), rand(vec2(direction.y, direction.z)), rand(vec2(direction.z, direction.x)))) * .1;
-    }
+vec3 unitOrZero(vec3 v) {
+    return v * inversesqrt(max(dot(v, v), 1e-12));
+}
 
+vec3 getFixedDirection(vec3 direction, vec3 currentRotation) {
+    if (abs(dot(currentRotation, unitOrZero(direction))) < 0.2) {
+        return direction + unitOrZero(vec3(rand(direction.xy), rand(direction.yz), rand(direction.zx))) * 0.1;
+    }
     return direction;
 }
 
+bool visible(vec3 position) {
+    vec3 p = position - FrustumOrigin;
+    for (int i = 0; i < 24; i += 4) {
+        vec3 n = vec3(FrustumPlanes[i], FrustumPlanes[i+1], FrustumPlanes[i+2]);
+        if (dot(n, p) + FrustumPlanes[i+3] < -0.25) return false;
+    }
+    return true;
+}
 
 void main() {
-    uint idx = gl_GlobalInvocationID.x;
-    uint idy = gl_GlobalInvocationID.y;
-    int increment = 0;
+    int id = int(gl_GlobalInvocationID.x + gl_GlobalInvocationID.y * gl_NumWorkGroups.x * gl_WorkGroupSize.x);
+    if (id >= NumOfInstances || FlockAmount <= 0) return;
 
-
-    vec3 cameraPos = VeilCamera.CameraPosition;
-    vec3 player = vec3(cameraPos.x,0 ,cameraPos.z);
-
-
-
-
-    memoryBarrierShared();
-    barrier();
-
-    /// RUNS ONCE ///
-    uint compactIndex = atomicAdd(indirectBuffer.primCount, 1);
-
-    vec3 oldRotation = birdBuffer.birds[compactIndex].rotation;
-    vec3 newRotation = birdBuffer.birds[compactIndex].rotation;
-    vec3 position = birdBuffer.birds[compactIndex].position;
-    vec3 currentCenter = FlockCenters[compactIndex % (FlockAmount)];
-
-    if (!(distance(currentCenter, position) > 60)) {
-        vec3 totalPosition = vec3(0.0);
-        vec3 totalPositionDiffernece = vec3(0.0);
-        vec3 totalRotation = vec3(0.0);
-
-        int otherCount = 0;
-
-        double smallestDistance = 2.0;
-        for (int i = 0; i < NumOfInstances; i++) {
-            if (i == int(compactIndex)) continue;
-
-            bool isCloseEnough = abs(dot(birdBuffer.birds[i].position - position, birdBuffer.birds[i].position - position)) < 4.0;
-            if (!isCloseEnough) continue;
-
-
-            bool insideView = dot(normalize(birdBuffer.birds[i].position - position), newRotation) > -.6;
-            //if (!insideView) continue;
-
-            BirdData other = birdBuffer.birds[i];
-
-            float distance = length(other.position - position);
-
-            if (!isnan(other.position.x) && !isnan(other.position.y) && !isnan(other.position.z) && distance > 0.1) {
-                if (distance < smallestDistance) {
-                    smallestDistance = distance;
-                }
-
-                totalPositionDiffernece += getFixedDirection(vec3(normalize(other.position - position) * abs(smallestDistance - 2)), newRotation);
-                totalPosition += other.position;
-                totalRotation += getFixedDirection(vec3(newRotation * abs(smallestDistance - 2)), newRotation);
-
-                otherCount ++;
-            }
-        }
-
-        if (otherCount > 0) {
-            newRotation += normalize((totalPosition / float(otherCount)) - position);
-
-            newRotation -= getFixedDirection(vec3(normalize(totalPositionDiffernece / float(otherCount)) * abs(smallestDistance - 2) * 0.7), newRotation);
-            newRotation += getFixedDirection(vec3(normalize(totalRotation / float(otherCount)) * abs(smallestDistance - 2)), newRotation);
-        }
-
-        newRotation += normalize(currentCenter - position) * (distance(currentCenter, position) * .01);
-
-        newRotation = mix(normalize(newRotation), oldRotation, 0.6);
-
-        position += normalize(newRotation) * .01;
-
-        #ifdef LEVEL324
-            position += normalize(newRotation) * .02;
-        #endif
+    vec3 center = FlockCenters[id % FlockAmount];
+    BirdData bird;
+    if (ResetBirds != 0) {
+        bird.position = vec3(0.0, 100.0, 0.0);
+        bird.rotation = vec3(0.0, 1.0, 0.0);
     } else {
-        position = currentCenter + vec3(rand(vec2(position.x, position.y)), rand(vec2(position.y, position.z)), rand(vec2(position.z, position.x))) * 4.0;
+        bird = previousFrame.birds[id];
     }
-    //position = currentCenter + vec3(rand(vec2(position.x, position.y)), rand(vec2(position.y, position.z)), rand(vec2(position.z, position.x))) * 4.0;
 
+    vec3 toCenter = center - bird.position;
+    if (ResetBirds != 0 || dot(toCenter, toCenter) > 3600.0) {
+        // 使用固定编号打散同群首帧的位置，防止双缓冲消除竞争后整群鸟完全重叠。
+        vec2 seed = vec2(float(id), float(id + 1));
+        bird.position = center + vec3(rand(seed), rand(seed.yx), rand(seed + 7.0)) * 4.0;
+    } else if (StepScale > 0.0) {
+        vec3 direction = bird.rotation;
+        vec3 sumDelta = vec3(0.0);
+        vec3 separation = vec3(0.0);
+        float closest = 2.0;
+        // 原画质遍历全部相邻候选。优化档使用固定步长取样，不随帧号或工作组完成顺序改变。
+        for (int i = 0; i < NeighborBudget; i++) {
+            int other = NeighborBudget == NumOfInstances ? i : (id + (i + 1) * 73) % NumOfInstances;
+            if (other == id) continue;
+            vec3 delta = previousFrame.birds[other].position - bird.position;
+            float d2 = dot(delta, delta);
+            if (d2 >= 4.0 || d2 <= 0.01) continue;
 
-    birdBuffer.birds[compactIndex].position = position;
-    birdBuffer.birds[compactIndex].rotation = normalize(newRotation);
+            float d = sqrt(d2);
+            closest = min(closest, d);
+            sumDelta += delta;
+            separation += getFixedDirection(delta * ((2.0 - closest) / d), bird.rotation);
+        }
 
+        if (closest < 2.0) {
+            direction += unitOrZero(sumDelta);
+            direction -= getFixedDirection(unitOrZero(separation) * (2.0 - closest) * 0.7, direction);
+            // 原有朝向累加项的每一项都平行于自身，归一化后即为当前朝向。
+            direction += getFixedDirection(bird.rotation * (2.0 - closest), direction);
+        }
+        direction += toCenter * 0.01;
+        vec3 turn = mix(unitOrZero(direction), bird.rotation, pow(0.6, StepScale));
+        if (dot(turn, turn) > 1e-8) bird.rotation = normalize(turn);
+        bird.position += bird.rotation * (0.01 * StepScale);
+    }
 
-    barrier();
-    memoryBarrierShared();
+    // 屏幕外继续模拟，只有绘制用的缓冲区按视锥压紧。转头时不会重置飞行轨迹。
+    nextFrame.birds[id] = bird;
+    if (visible(bird.position)) {
+        uint slot = atomicAdd(indirectBuffer.primCount, 1u);
+        visibleFrame.birds[slot] = bird;
+    }
 }

@@ -25,7 +25,7 @@ vec3 viewToScreenSpace(vec3 viewPos){
     return ndcPos * 0.5 + 0.5;
 }
 
-const int QUALITY = 10;
+uniform int RenderProfile;
 
 void main() {
     float depthSample = texture(DiffuseDepthSampler, texCoord).r;
@@ -51,7 +51,8 @@ void main() {
 
         float occlusion = 0.0;
         vec3 samplePos = vec3(0.0);
-        for (int i = 0; i < QUALITY; i++) {
+        int quality = RenderProfile == 2 ? 6 : 10;
+        for (int i = 0; i < quality; i++) {
             samplePos = samples[i] * TBN;
 
             //Add the view Pos to it
@@ -74,7 +75,7 @@ void main() {
             }
 
         }
-        occlusion /= QUALITY;
+        occlusion /= float(quality);
         fragColor = vec4(vec3(1.0 - occlusion * 1.5), 1.0);
 //        fragColor = vec4(randDir * TBN, 1.0);
     } else {

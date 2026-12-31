@@ -17,6 +17,7 @@ uniform mat4 ProjMat;
 uniform vec3 ChunkOffset;
 uniform mat3 NormalMat;
 uniform float warpAngle;
+uniform int HasPoolWater;
 
 out vec4 vertexColor;
 out vec2 texCoord0;
@@ -85,10 +86,7 @@ void main() {
     texCoord0 = UV0;
     texCoord2 = minecraft_sample_lightmap_coords(UV2);
 
-    float multiplier = 1.0;
-    #ifdef POOLROOMS
-        multiplier = 3.0;
-    #endif
+    float multiplier = HasPoolWater != 0 ? 3.0 : 1.0;
 
     lightmapColor = pow(texture(Sampler2, texCoord2), vec4(multiplier));
     normal = NormalMat * Normal;

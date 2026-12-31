@@ -14,9 +14,20 @@ public class PreviousUniforms {
     public static void update(){
         CameraMatrices matrices = VeilRenderSystem.renderer().getCameraMatrices();
 
-        prevProjMat = new Matrix4f(matrices.getProjectionMatrix());
-        prevModelViewMat = new Matrix4f(matrices.getViewMatrix());
-        prevCameraPos = new Vector3f(matrices.getCameraPosition());
+        if (prevProjMat == null) {
+            prevProjMat = new Matrix4f();
+            prevModelViewMat = new Matrix4f();
+            prevCameraPos = new Vector3f();
+        }
+        prevProjMat.set(matrices.getProjectionMatrix());
+        prevModelViewMat.set(matrices.getViewMatrix());
+        prevCameraPos.set(matrices.getCameraPosition());
+    }
+
+    public static void reset() {
+        // 离层、重载和重新开启录像后，第一帧没有能用于运动估计的历史画面。
+        prevProjMat = prevModelViewMat = null;
+        prevCameraPos = null;
     }
 
 }

@@ -1,13 +1,4 @@
 {
   "vertex": "veil:blit_screen",
-  "fragment": "spb-revamped:vhs/light_cone",
-  "definitions": [
-    "VOLUMETRIC_LIGHT",
-    "LEVEL324"
-  ]
+  "fragment": "spb-revamped:vhs/light_cone"
 }
-
-
-
-
-

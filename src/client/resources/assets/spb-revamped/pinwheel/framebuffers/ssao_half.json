@@ -1,0 +1,8 @@
+{
+  "width": "math.max(1, math.ceil(query.screen_width / 2))",
+  "height": "math.max(1, math.ceil(query.screen_height / 2))",
+  "depth": false,
+  "format": "RGB8",
+  "autoClear": false,
+  "linear": true
+}

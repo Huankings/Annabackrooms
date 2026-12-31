@@ -1,0 +1,39 @@
+// 独立开发模组。只向本次 runClient 添加测试入口，不改本体资源或发行包。
+allprojects {
+    afterEvaluate {
+        def bench = file('tools/render-bench')
+        def output = file('work/bench/classes')
+        def label = providers.gradleProperty('benchRun').getOrElse('trial')
+        if (!(label ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('Invalid benchRun')
+        def instance = file("work/bench/instances/${label}")
+        def results = file("work/bench/results/${label}")
+        def compileBench = tasks.register('compileRenderBench', JavaCompile) {
+            dependsOn 'clientClasses'
+            source fileTree(bench) { include '*.java' }
+            classpath = sourceSets.client.runtimeClasspath
+            destinationDirectory = output
+            options.compilerArgs += ['-proc:none']
+            doLast {
+                new File(output, 'fabric.mod.json').text = '{"schemaVersion":1,"id":"annina_bench","version":"1.0.0","environment":"client","entrypoints":{"client":["annina.bench.RenderBench"]},"depends":{"spb-revamped":"*"}}'
+            }
+        }
+        tasks.named('runClient').configure {
+            dependsOn compileBench
+            classpath += files(output)
+            // Loom 启动时会再次设置 workingDir，指定它的运行目录来源。
+            internalRunDir.set(project.relativePath(instance))
+            jvmArgs '-Xmx5G', '-Xms2G'
+            args '--width','1920','--height','1080'
+            systemProperty 'bench.out', results.absolutePath
+            systemProperty 'bench.quick', providers.gradleProperty('benchQuick').getOrElse('false')
+            systemProperty 'bench.checks', providers.gradleProperty('benchChecks').getOrElse('false')
+            systemProperty 'bench.profile', providers.gradleProperty('benchProfile').getOrElse('')
+            doFirst {
+                if (new File(results,'frames.csv').exists()) throw new GradleException('Choose a new -PbenchRun label to preserve results')
+                instance.mkdirs()
+                results.mkdirs()
+                new File(instance, 'options.txt').setText('onboardAccessibility:false\nlang:zh_cn\nrenderDistance:8\nsimulationDistance:5\nenableVsync:false\nmaxFps:260\npauseOnLostFocus:false\ntutorialStep:none\nsoundCategory_master:0.0\n', 'UTF-8')
+            }
+        }
+    }
+}

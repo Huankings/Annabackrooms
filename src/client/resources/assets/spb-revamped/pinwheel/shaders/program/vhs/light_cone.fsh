@@ -6,6 +6,7 @@ uniform sampler2D DepthSampler;
 uniform sampler2D TransparentDepthSampler;
 uniform sampler2D HandDepth;
 uniform vec2 ScreenSize;
+uniform int RenderProfile;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -22,8 +23,7 @@ vec4 screenToWorldSpace(vec2 uv, float depth) {
 
 void main() {
     vec4 baseColor = texture(DiffuseSampler0, texCoord);
-    #ifdef VOLUMETRIC_LIGHT
-        #ifdef LEVEL324
+        // 仅在加油站开启体积光时由 VhsBlit 提交。
         float handDepth = texture(HandDepth, texCoord).r;
         float depth = min(handDepth, texture(DepthSampler, texCoord).r);
 
@@ -51,29 +51,33 @@ void main() {
                 vec3(31.5, 70.5, 3.5)
             );
 
-            for (int i = 0; i < ITERATIONS; ++i) {
+            float depthDistance = length(depthPos - playerPos);
+            int stride = RenderProfile == 0 ? 1 : (RenderProfile == 1 ? 2 : 4);
+            for (int i = 0; i < ITERATIONS; i += stride) {
+                float scale = float(min(ITERATIONS - i, stride));
                 vec3 ditherRaypos = playerPos + (ditherDirection * STEPSIZE * i);
                 vec3 raypos = playerPos + (direction * STEPSIZE * i);
 
                 if ((66 - raypos.y) / 2 > 0 && length(raypos.xz - vec2(13, 12)) < 20) {
-                    baseColor += fogColor * ((66 - raypos.y) / 2) * .01;
+                    baseColor += fogColor * ((66 - raypos.y) / 2) * .01 * scale;
                 }
 
                 for (int j = 0; j < lightPositions.length(); j++) {
                     vec3 lightPos = lightPositions[j];
 
-                    if (lightPos.y > ditherRaypos.y && length(lightPos.xz - ditherRaypos.xz) < (lightPos.y - ditherRaypos.y) * .5) {
-                        baseColor += (fogColor * .05) * (pow(.1,length(lightPos.xz - ditherRaypos.xz) / ((lightPos.y - ditherRaypos.y) * .5)) * .6);
+                    vec2 d = lightPos.xz - ditherRaypos.xz;
+                    float radius = (lightPos.y - ditherRaypos.y) * 0.5;
+                    float dist2 = dot(d, d);
+                    if (radius > 0.0 && dist2 < radius * radius) {
+                        baseColor += fogColor * (.03 * scale) * pow(.1, sqrt(dist2) / radius);
                     }
                 }
 
-                if (length(raypos - playerPos) > length(depthPos - playerPos) || raypos.y < 64) {
+                if (length(raypos - playerPos) > depthDistance || raypos.y < 64) {
                     break; // Stop if we have moved past the target position
                 }
             }
         }
-        #endif
-    #endif
 
 
     fragColor = baseColor;

@@ -52,6 +52,12 @@ public class ConfigStuff extends MidnightConfig {
 
 
 
+    public enum RenderProfile { ORIGINAL, BALANCED, PERFORMANCE }
+
+    // 仅调整客户端着色器采样预算，不覆盖玩家单独设置的特效开关。
+    @Entry(category = SHADERS)
+    public static RenderProfile renderProfile = RenderProfile.BALANCED;
+
     @Entry(category = SHADERS)
     public static boolean enableVhsEffect = true;
 

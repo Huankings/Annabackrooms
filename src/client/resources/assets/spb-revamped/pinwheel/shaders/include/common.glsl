@@ -53,17 +53,18 @@ const float weight2[9] = float[](
 );
 
 
-vec4 texelBlur(int kernalSize, sampler2D textureSampler) {
-    vec4 blur = vec4(0.0);
-    int size = kernalSize;
-    float coeff = size * 2.0 + 1.0;
-
-    for (int x = -size; x <= size; x++) {
-        for (int y = -size; y <= size; y++) {
-            blur += (1.0/(coeff * coeff)) * texelFetch(textureSampler, ivec2(gl_FragCoord.x + x, gl_FragCoord.y + y), 0) * weight2[x + size] * weight2[y + size];
-        }
+// 高光图集只写入下半区。保留跨边缘的四行，越界时按黑色处理。
+vec4 blurHighlights(sampler2D source, ivec2 axis) {
+    ivec2 pixel = ivec2(gl_FragCoord.xy);
+    ivec2 size = textureSize(source, 0);
+    if (pixel.y > size.y / 2 + 4) return vec4(0.0);
+    vec4 sum = vec4(0.0);
+    for (int i = -4; i <= 4; i++) {
+        ivec2 p = pixel + axis * i;
+        if (all(greaterThanEqual(p, ivec2(0))) && all(lessThan(p, size)))
+            sum += texelFetch(source, p, 0) * weight2[i + 4];
     }
-    return blur;
+    return sum;
 }
 
 vec4 blur(float kernalSize, float offset, sampler2D textureSampler, vec2 texCoord){
@@ -81,76 +82,22 @@ vec4 blur(float kernalSize, float offset, sampler2D textureSampler, vec2 texCoor
 }
 
 bool ddaRayMarch(vec3 offset, vec3 pos, mat4 viewMatrix, mat4 orthographMatrix, sampler2D ShadowSampler){
-    float maxLength = length(offset);
-    vec3 origin = pos;
-    ivec3 stepDir = ivec3(0);
-    vec3 rayDir = normalize(offset);
-    vec3 stepSizes = 1.0 / abs(rayDir);
-    vec3 rayLengths = vec3(0);
-    bool hit = false;
-
-    if (rayDir.x < 0.0) {
-        stepDir.x = -1;
-        rayLengths.x = -fract(origin.x) * stepSizes.x;
-    } else {
-        stepDir.x = 1;
-        rayLengths.x = (1.0 - fract(origin.x)) * stepSizes.x;
+    // 射线参数 0 是表面，1 是灯心。每步只比较下一个格面，不再重建射线位置并求长度。
+    vec3 stepDir = sign(offset);
+    vec3 delta = 1.0 / max(abs(offset), vec3(1e-8));
+    vec3 next = mix(fract(pos), 1.0 - fract(pos), greaterThanEqual(offset, vec3(0))) * delta;
+    vec3 center = floor(pos) + 0.5 - VeilCamera.CameraPosition;
+    for (int i = 0; i < 20; i++) {
+        vec3 projected = getShadowCoords(center, viewMatrix, orthographMatrix);
+        if (projected.z > textureLod(ShadowSampler, projected.xy, 0.0).r) return true;
+        float t = min(next.x, min(next.y, next.z));
+        if (t > 1.0) break;
+        vec3 crossed = step(next, vec3(t));
+        center += stepDir * crossed;
+        next += delta * crossed;
     }
-
-    if (rayDir.y < 0.0) {
-        stepDir.y = -1;
-        rayLengths.y = -fract(origin.y) * stepSizes.y;
-    } else {
-        stepDir.y = 1;
-        rayLengths.y = (1.0 - fract(origin.y)) * stepSizes.y;
-    }
-
-    if (rayDir.z < 0.0) {
-        stepDir.z = -1;
-        rayLengths.z = -fract(origin.z) * stepSizes.z;
-    } else {
-        stepDir.z = 1;
-        rayLengths.z = (1.0 - fract(origin.z)) * stepSizes.z;
-    }
-
-    vec3 rayPos = origin;
-    vec3 blockPos = floor(origin);
-    for(int i = 0; i < 20; i++){
-        if(length(origin - rayPos) > maxLength){
-            break;
-        }
-
-        vec3 centerPos = blockPos + 0.5;
-
-        vec3 playerSpace = centerPos - VeilCamera.CameraPosition;
-        vec3 shadowScreenSpace = getShadowCoords(playerSpace, viewMatrix, orthographMatrix);
-        float shadowDepth = shadowScreenSpace.z;
-        float shadowSampler = texture(ShadowSampler, shadowScreenSpace.xy).r;
-
-        if (shadowDepth > shadowSampler){
-            hit = true;
-            break;
-        }
-
-        vec3 totalRayLengths = abs(rayLengths);
-        if(totalRayLengths.x < totalRayLengths.y && totalRayLengths.x < totalRayLengths.z){
-            blockPos.x += stepDir.x;
-            rayPos = origin + rayDir * rayLengths.x;
-            rayLengths.x += (stepSizes.x * stepDir.x);
-        } else if(totalRayLengths.y < totalRayLengths.x && totalRayLengths.y < totalRayLengths.z){
-            blockPos.y += stepDir.y;
-            rayPos = origin + rayDir * rayLengths.y;
-            rayLengths.y += (stepSizes.y * stepDir.y);
-        } else if(totalRayLengths.z < totalRayLengths.x && totalRayLengths.z < totalRayLengths.y){
-            blockPos.z += stepDir.z;
-            rayPos = origin + rayDir * rayLengths.z;
-            rayLengths.z += (stepSizes.z * stepDir.z);
-        }
-    }
-
-    return hit;
+    return false;
 }
-
 float random (vec2 st) {
     float p = fract(sin(dot(st.xy,vec2(0.0,300.233))));
     return p;

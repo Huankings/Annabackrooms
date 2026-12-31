@@ -1,249 +1,127 @@
 package annina.render.bird;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import annina.SPBRevamped;
 import annina.compat.modmenu.ConfigStuff;
+import annina.render.IndirectDraw;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.shader.program.ShaderProgram;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormatElement;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.random.Random;
 import org.joml.Vector4fc;
-import org.lwjgl.opengl.GL43;
 
-import java.nio.ByteBuffer;
-
-import static net.minecraft.util.math.MathHelper.floor;
-import static org.lwjgl.opengl.GL15C.glBindBuffer;
-import static org.lwjgl.opengl.GL15C.glGenBuffers;
-import static org.lwjgl.opengl.GL42C.*;
-import static org.lwjgl.opengl.GL43C.GL_SHADER_STORAGE_BUFFER;
-import static org.lwjgl.opengl.GL43C.glDispatchCompute;
+import static org.lwjgl.opengl.GL43C.*;
 
 public class BirdRenderer {
     private static final Identifier shaderPath = Identifier.of(SPBRevamped.MOD_ID, "bird/bird");
     public static final Identifier computeShaderPath = Identifier.of(SPBRevamped.MOD_ID, "bird/compute/positions");
 
-    private final int positionsVbo;
-    private final int indirectVbo;
-
-    private int lastBirdCount;
-    private ByteBuffer cmd;
-
-    VertexBuffer vertexBuffer;
-
-    public static final VertexFormat POSITION_NORMAL = VertexFormat.builder()
+    private static final VertexFormat POSITION_NORMAL = VertexFormat.builder()
             .add("Position", VertexFormatElement.POSITION)
             .add("Normal", VertexFormatElement.NORMAL).skip(1).build();
-    private int lastFlockCount;
+
+    private final VertexBuffer vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+    private final int indirectVbo = glGenBuffers();
+    private final int visibleVbo = glGenBuffers();
+    private int previousVbo = glGenBuffers();
+    private int nextVbo = glGenBuffers();
+    private final float[] planes = new float[24];
+    private int birdCount;
 
     public BirdRenderer() {
-        this.lastBirdCount = ConfigStuff.birdQuality.getBirdCount();
-        this.lastFlockCount = ConfigStuff.birdQuality.getFlockCount();
-
-        this.vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, POSITION_NORMAL);
-
-        this.createGrassModel(bufferBuilder);
-
-        var builtBuffer = bufferBuilder.end();
-
-        this.vertexBuffer.bind();
-        this.vertexBuffer.upload(builtBuffer);
+        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, POSITION_NORMAL);
+        createBirdModel(builder);
+        vertexBuffer.bind();
+        vertexBuffer.upload(builder.end());
         VertexBuffer.unbind();
 
-        //*Initialize Grass Positions buffer and Indirect buffer struct
-        this.positionsVbo = glGenBuffers();
-        this.indirectVbo = glGenBuffers();
-        this.updateBuffers(true);
+        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, indirectVbo);
+        glBufferData(GL_DRAW_INDIRECT_BUFFER, new int[]{VeilRenderSystem.getIndexCount(vertexBuffer), 0, 0, 0, 0}, GL_DYNAMIC_DRAW);
+        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
     }
 
     public void render() {
-//        RenderSystem.disableDepthTest();
-        // 保持当前世界渲染目标，动态附件由 Veil 绑定。
+        // 沿用旧版 8×8 工作组实际覆盖的鸟数，不让质量档切换意外增加密度。
+        int groups = (int) Math.sqrt(ConfigStuff.birdQuality.getBirdCount()) / 8;
+        if (groups == 0 || FlockManager.getFlockCenters().size() != ConfigStuff.birdQuality.getFlockCount()) return;
+        ShaderProgram compute = VeilRenderSystem.setShader(computeShaderPath);
+        if (compute == null || !compute.isCompute()) return;
 
-        //*If there is a change in the grass count or resolution, update the buffers
-        if (ConfigStuff.birdQuality.getBirdCount() != this.lastBirdCount) {
-            if (this.vertexBuffer != null) {
-                this.vertexBuffer.close();
+        int count = groups * groups * 64;
+        boolean reset = birdCount != count;
+        if (reset) {
+            // std430 的每个 BirdData 含两个按 16 字节对齐的 vec3。首帧由计算着色器初始化。
+            for (int buffer : new int[]{previousVbo, nextVbo, visibleVbo}) {
+                glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
+                glBufferData(GL_SHADER_STORAGE_BUFFER, (long) count * 8 * Float.BYTES, GL_DYNAMIC_DRAW);
             }
-
-            this.vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-            Tessellator tessellator = Tessellator.getInstance();
-            BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, POSITION_NORMAL);
-
-            this.createGrassModel(bufferBuilder);
-
-            this.vertexBuffer.bind();
-            this.vertexBuffer.upload(bufferBuilder.end());
-            VertexBuffer.unbind();
-
-        }
-
-        //*Update the Buffers
-        this.updateBuffers(false);
-
-        //*Use a compute shader to get all visible grass positions (Frustum Culling)
-        this.computeBirdPositions();
-
-        ShaderProgram shader = VeilRenderSystem.setShader(shaderPath);
-        if (shader == null) return;
-
-        shader.setFloat("GameTime", RenderSystem.getShaderGameTime());
-        shader.setInt("NumOfInstances", ConfigStuff.birdQuality.getBirdCount());
-
-//        int prevTexture = RenderSystem.getShaderTexture(0);
-        shader.bindSamplers(0);
-
-        this.vertexBuffer.bind();
-        //*glDrawElementsIndirect needs the indirect fbo
-        //*REMEMBER the int struct goes HERE and not directly into the method like I thought before
-        glBindBuffer(GL43.GL_DRAW_INDIRECT_BUFFER, this.indirectVbo);
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, this.positionsVbo);
-        shader.bind();
-
-        VeilRenderSystem.drawIndirect(this.vertexBuffer, 0L, 1, 20);
-
-        ShaderProgram.unbind();
-        shader.clearSamplers();
-
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);
-        glBindBuffer(GL43.GL_DRAW_INDIRECT_BUFFER, 0);
-        VertexBuffer.unbind();
-//        RenderSystem.setShaderTexture(0, prevTexture);
-
-//        RenderSystem.enableDepthTest();
-    }
-
-    private void updateBuffers(boolean init) {
-        int currentBirdCount = ConfigStuff.birdQuality.getBirdCount();
-        int currentFlockCount = ConfigStuff.birdQuality.getFlockCount();
-        boolean configChange = currentBirdCount != this.lastBirdCount || currentFlockCount != this.lastFlockCount;
-
-        if (configChange || init) {
-            //*Update positions buffer size
-            glBindBuffer(GL_SHADER_STORAGE_BUFFER, this.positionsVbo);
-            glBufferData(GL_SHADER_STORAGE_BUFFER, (long) 8 * ((long) currentBirdCount) * Float.BYTES, GL_DYNAMIC_DRAW);
-
-            ByteBuffer initialData = glMapBufferRange(
-                    GL_SHADER_STORAGE_BUFFER, 0, (long) 8 * ((long) currentBirdCount) * Float.BYTES,
-                    GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT
-            );
-
-            if (initialData != null) {
-                Random random = Random.create();
-
-                for (int i = 0; i < currentBirdCount; i++) {
-//                    initialData.putFloat((float) (FlockManager.getFlockCenter((i) % ConfigStuff.birdQuality.getFlockCount()).x + (random.nextFloat() * 10)));
-//                    initialData.putFloat((float) (FlockManager.getFlockCenter((i) % ConfigStuff.birdQuality.getFlockCount()).y + (random.nextFloat() * 10)));
-//                    initialData.putFloat((float) (FlockManager.getFlockCenter((i) % ConfigStuff.birdQuality.getFlockCount()).z + (random.nextFloat() * 10)));
-
-                    initialData.putFloat(0);
-                    initialData.putFloat(100);
-                    initialData.putFloat(0);
-                    // std430 中两个 vec3 各占 16 字节。
-                    initialData.putFloat(0);
-
-                    initialData.putFloat(0);
-                    initialData.putFloat(1);
-                    initialData.putFloat(0);
-                    initialData.putFloat(0);
-                }
-
-                initialData.flip();
-                glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
-            }
-
             glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
         }
 
-        //*Update Indirect buffer instance count
-        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, this.indirectVbo);
-        glBufferData(GL_DRAW_INDIRECT_BUFFER, 20, GL_STATIC_DRAW);
-
-        this.cmd = glMapBufferRange(
-                GL_DRAW_INDIRECT_BUFFER, 0, 20,
-                GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT | GL_MAP_UNSYNCHRONIZED_BIT
-        );
-
-        //*Actual struct part
-        /*
-         *uint count;
-         *uint primCount;
-         *uint firstIndex;
-         *uint baseVertex;
-         *uint baseInstance;
-         */
-        if (cmd != null) {
-            this.cmd.clear();
-            this.cmd.putInt(VeilRenderSystem.getIndexCount(this.vertexBuffer));
-            this.cmd.putInt(0);
-            this.cmd.putInt(0);
-            this.cmd.putInt(0);
-            this.cmd.putInt(0);
-
-            this.cmd.flip();
-
+        var client = MinecraftClient.getInstance();
+        int profile = ConfigStuff.renderProfile.ordinal();
+        // 帧长以游戏刻计，按 60 FPS 时的原始速度换算。暂停和切出窗口时不追赶长帧。
+        float dt = client.isPaused() ? 0f : Math.clamp(client.getRenderTickCounter().getLastFrameDuration() * 3f, 0f, 6f);
+        compute.setFloat("StepScale", profile == 0 ? 1f : dt);
+        compute.setInt("ResetBirds", reset ? 1 : 0);
+        compute.setInt("NumOfInstances", count);
+        compute.setInt("NeighborBudget", profile == 0 ? count : (profile == 1 ? 128 : 64));
+        var frustum = VeilRenderSystem.getCullingFrustum();
+        Vector4fc[] frustumPlanes = frustum.getPlanes();
+        for (int i = 0; i < frustumPlanes.length; i++) {
+            Vector4fc p = frustumPlanes[i];
+            planes[i * 4] = p.x();
+            planes[i * 4 + 1] = p.y();
+            planes[i * 4 + 2] = p.z();
+            planes[i * 4 + 3] = p.w();
         }
-        glUnmapBuffer(GL_DRAW_INDIRECT_BUFFER);
-        glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
+        var origin = frustum.getPosition();
+        compute.setVector("FrustumOrigin", (float) origin.x(), (float) origin.y(), (float) origin.z());
+        compute.setFloats("FrustumPlanes", planes);
 
-        if (configChange) {
-            this.lastBirdCount = currentBirdCount;
-            this.lastFlockCount = currentFlockCount;
+        try {
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, previousVbo);
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, indirectVbo);
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, nextVbo);
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, visibleVbo);
+            // 仅重置间接命令中的实例数，避免在渲染线程映射仍在被 GPU 使用的命令。
+            glBindBuffer(GL_DRAW_INDIRECT_BUFFER, indirectVbo);
+            IndirectDraw.resetInstanceCount();
+            compute.bind();
+            glDispatchCompute(groups, groups, 1);
+            glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_COMMAND_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
+            birdCount = count;
+            int old = previousVbo;
+            previousVbo = nextVbo;
+            nextVbo = old;
+        } finally {
+            ShaderProgram.unbind();
+            glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
+            for (int i = 0; i < 4; i++) glBindBufferBase(GL_SHADER_STORAGE_BUFFER, i, 0);
         }
-    }
 
-    private void computeBirdPositions() {
-        ShaderProgram shader = VeilRenderSystem.setShader(computeShaderPath);
-        ShaderProgram fragShader = VeilRenderSystem.setShader(shaderPath);
+        ShaderProgram shader = VeilRenderSystem.setShader(shaderPath);
         if (shader == null) return;
-        if (fragShader == null) return;
-        int numOfInst = ConfigStuff.birdQuality.getBirdCount();
-
-        if (shader.isCompute()) {
-            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, this.positionsVbo);
-            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, this.indirectVbo);
-
-            shader.setInt("NumOfInstances", numOfInst);
-
-            Vector4fc[] planes = VeilRenderSystem.getCullingFrustum().getPlanes();
-            float[] values = new float[4 * planes.length];
-            for (int i = 0; i < planes.length; i++) {
-                Vector4fc plane = planes[i];
-                values[i * 4] = plane.x();
-                values[i * 4 + 1] = plane.y();
-                values[i * 4 + 2] = plane.z();
-                values[i * 4 + 3] = plane.w();
-            }
-            shader.setFloats("FrustumPlanes", values);
-
+        try {
+            shader.setInt("NumOfInstances", count);
+            vertexBuffer.bind();
+            glBindBuffer(GL_DRAW_INDIRECT_BUFFER, indirectVbo);
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, visibleVbo);
             shader.bind();
-
-            //*Eight local groups
-            int grass = floor(Math.sqrt((float) ConfigStuff.birdQuality.getBirdCount()) / 8);
-            int x = Math.min(grass, VeilRenderSystem.maxComputeWorkGroupCountX());
-            int y = Math.min(grass, VeilRenderSystem.maxComputeWorkGroupCountY());
-
-            glDispatchCompute(x, y, 1);
-            glMemoryBarrier(GL_ALL_BARRIER_BITS);
-
+            VeilRenderSystem.drawIndirect(vertexBuffer, 0L, 1, 20);
+        } finally {
             ShaderProgram.unbind();
             glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);
-            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, 0);
+            glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
+            VertexBuffer.unbind();
         }
-
-        fragShader.setInt("NumOfInstances", numOfInst);
-
-        ShaderProgram.unbind();
     }
 
-    private void createGrassModel(BufferBuilder bufferBuilder) {
+    private static void createBirdModel(BufferBuilder bufferBuilder) {
         // Front face
         bufferBuilder.vertex(0.000000f, 0.000000f, -1.000000f).normal(0.8402f, 0.2425f, -0.4851f); // v1
         bufferBuilder.vertex(0.000000f, 2.000000f, 0.000000f).normal(0.8402f, 0.2425f, -0.4851f); // v4
@@ -266,9 +144,10 @@ public class BirdRenderer {
     }
 
     public void close() {
-        glDeleteBuffers(this.positionsVbo);
-        glDeleteBuffers(this.indirectVbo);
-        this.vertexBuffer.close();
-        this.cmd = null;
+        glDeleteBuffers(previousVbo);
+        glDeleteBuffers(nextVbo);
+        glDeleteBuffers(visibleVbo);
+        glDeleteBuffers(indirectVbo);
+        vertexBuffer.close();
     }
 }

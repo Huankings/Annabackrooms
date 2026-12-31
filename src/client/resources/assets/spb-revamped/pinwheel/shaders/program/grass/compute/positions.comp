@@ -2,7 +2,7 @@
 #veil:buffer veil:camera VeilCamera
 
 layout (std430, binding = 0) buffer MyBuffer {
-    vec3 position[];
+    vec4 position[];
 } myBuffer;
 
 layout (std430, binding = 1) buffer IndirectBuffer {
@@ -15,10 +15,12 @@ layout (std430, binding = 1) buffer IndirectBuffer {
 
 uniform int NumOfInstances;
 uniform float density;
-uniform float maxDist;
+uniform int IsLevel324;
+uniform sampler2D WindNoise;
 uniform float FrustumPlanes[24];
 
-shared int sharedGrassBladeCount;
+shared uint groupCount;
+shared uint groupBase;
 
 bool testSphere(float x, float y, float z, float r) {
     return FrustumPlanes[0] * x + FrustumPlanes[1] * y + FrustumPlanes[2] * z + FrustumPlanes[3] >= -r &&
@@ -31,52 +33,38 @@ bool testSphere(float x, float y, float z, float r) {
 
 layout (local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 void main() {
-    uint idx = gl_GlobalInvocationID.x;
-    uint idy = gl_GlobalInvocationID.y;
-    int increment = 0;
-
-
-    vec3 cameraPos = VeilCamera.CameraPosition;
-    vec3 player = vec3(floor(cameraPos.x),0,floor(cameraPos.z));
-    float cameraX = mod(cameraPos.x, 1);
-    float cameraZ = mod(cameraPos.z, 1);
-    cameraPos.xz = vec2(cameraX, cameraZ);
-
-    uint instanceID = idx + (idy*NumOfInstances);
-
-    float halfInstances = NumOfInstances / 2 - 0.5;
-    float x = (mod(instanceID, NumOfInstances) - halfInstances);
-    float z = (floor(instanceID / NumOfInstances) - halfInstances);
-
-    vec3 offset = vec3(x/density, 31, z/density);
-
-
-    #ifdef LEVEL324
-    offset = vec3(x/density, (31+34), z/density);
-    #endif
-
-    vec3 WorldPos = offset - cameraPos;
-
-    memoryBarrierShared();
-    barrier();
-
-    bool isInRoad = false;
-
-
-    #ifdef LEVEL324
-    isInRoad = (mod(player.x + offset.x, 1000) < 8) || ((player.z + offset.z > 0 && player.z + offset.z < 27) && (player.x + offset.x > 8 && player.x + offset.x < 56));
-    #endif
-
-
-    if (!isInRoad) {
-        if (length(WorldPos.xz - cameraPos.xz) < 90){
-            if (testSphere(WorldPos.x, WorldPos.y, WorldPos.z, 1.0)) {
-                uint compactIndex = atomicAdd(indirectBuffer.primCount, 1);
-                myBuffer.position[compactIndex] = offset;
-            }
-        }
+    vec2 tile = floor(VeilCamera.CameraPosition.xz);
+    float halfInstances = float(NumOfInstances / 2) - 0.5;
+    vec2 xz = (vec2(gl_GlobalInvocationID.xy) - halfInstances) / density;
+    vec2 worldXZ = xz + tile;
+    vec3 offset = vec3(xz.x, 31.0, xz.y);
+    bool road = false;
+    if (IsLevel324 != 0) {
+        offset.y = 65.0;
+        road = mod(worldXZ.x, 1000.0) < 8.0 ||
+                (worldXZ.y > 0.0 && worldXZ.y < 27.0 && worldXZ.x > 8.0 && worldXZ.x < 56.0);
     }
 
+    vec3 camera = VeilCamera.CameraPosition;
+    camera.xz -= tile;
+    vec3 relative = offset - camera;
+    vec2 delta = relative.xz - camera.xz;
+    bool visible = !road && dot(delta, delta) < 8100.0 && testSphere(relative.x, relative.y, relative.z, 1.0);
+
+    // 每个工作组只申请一次全局绘制区间。所有线程都须到达屏障，不能在剔除时提前退出。
+    if (gl_LocalInvocationIndex == 0u) groupCount = 0u;
     barrier();
-    memoryBarrierShared();
+    uint slot = 0u;
+    if (visible) slot = atomicAdd(groupCount, 1u);
+    barrier();
+    if (gl_LocalInvocationIndex == 0u && groupCount > 0u) {
+        groupBase = atomicAdd(indirectBuffer.primCount, groupCount);
+    }
+    barrier();
+
+    if (visible) {
+        // 同一草叶所有顶点共用高度，利用 std430 原有的第四个浮点槽，风向仍逐顶点采样。
+        float h = textureLod(WindNoise, worldXZ * 0.1, 0.0).r * textureLod(WindNoise, worldXZ * 0.01, 0.0).r;
+        myBuffer.position[groupBase + slot] = vec4(offset, 2.5 * (clamp(h, 0.0, 1.0) - 0.5) + 0.5);
+    }
 }

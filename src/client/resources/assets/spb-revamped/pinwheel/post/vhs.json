@@ -1,7 +1,7 @@
 {
   "stages": [
     {
-      "type": "veil:blit",
+      "type": "spb-revamped:vhs_blit",
       "shader": "spb-revamped:vhs/ssao",
       "in": "minecraft:main",
       "out": "spb-revamped:ssao"
@@ -14,7 +14,7 @@
       "clear": false
     },
     {
-      "type": "veil:blit",
+      "type": "spb-revamped:vhs_blit",
       "shader": "spb-revamped:vhs/water",
       "in": "spb-revamped:mixed",
       "out": "spb-revamped:water"
@@ -33,8 +33,14 @@
     },
     {
       "type": "veil:blit",
-      "shader": "spb-revamped:vhs/highlight_blur",
+      "shader": "spb-revamped:vhs/highlight_blur_x",
       "in": "spb-revamped:highlights",
+      "out": "spb-revamped:highlight_x"
+    },
+    {
+      "type": "veil:blit",
+      "shader": "spb-revamped:vhs/highlight_blur",
+      "in": "spb-revamped:highlight_x",
       "out": "spb-revamped:highlight_blur"
     },
     {
@@ -44,19 +50,19 @@
       "out": "spb-revamped:everything_wbloom"
     },
     {
-      "type": "veil:blit",
+      "type": "spb-revamped:vhs_blit",
       "shader": "spb-revamped:vhs/light_cone",
       "in": "spb-revamped:everything_wbloom",
       "out": "spb-revamped:light_cones"
     },
     {
-      "type": "veil:blit",
+      "type": "spb-revamped:vhs_blit",
       "shader": "spb-revamped:vhs/vhs_post",
       "in": "spb-revamped:light_cones",
       "out": "swap"
     },
     {
-      "type": "veil:blit",
+      "type": "spb-revamped:vhs_blit",
       "shader": "spb-revamped:vhs/glitch",
       "in": "swap",
       "out": "veil:post"
@@ -64,7 +70,7 @@
   ],
   "framebuffers": {
     "swap": {
-      "depth": true
+      "depth": false
     }
   },
   "textures": {
@@ -115,6 +121,10 @@
     "SSAOSampler": {
       "type": "framebuffer",
       "name": "spb-revamped:ssao"
+    },
+    "HalfSSAOSampler": {
+      "type": "framebuffer",
+      "name": "spb-revamped:ssao_half"
     },
     "WaterSampler": {
       "type": "framebuffer",

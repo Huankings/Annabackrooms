@@ -5,7 +5,7 @@ layout(location = 0) in vec3 Position;
 layout(location = 1) in vec3 Normal;
 
 layout (std430, binding = 0) buffer MyBuffer {
-    vec3 position[];
+    vec4 position[];
 } myBuffer;
 
 uniform float GameTime;
@@ -84,7 +84,8 @@ void main() {
     float cameraZ = mod(cameraPos.z, 1);
     cameraPos.xz = vec2(cameraX, cameraZ);
 
-    vec3 offset = myBuffer.position[gl_InstanceID];
+    vec4 blade = myBuffer.position[gl_InstanceID];
+    vec3 offset = blade.xyz;
 
     vec3 WorldPos = offset + floor(VeilCamera.CameraPosition);
     float rand = hash12(WorldPos.xz);
@@ -103,17 +104,12 @@ void main() {
     localPos = (pos - cameraPos) + offset;
 
 
-    float windStrength = 1;
-
-    #ifdef LEVEL324
-        windStrength = 1.5;
-    #endif
+    float windStrength = grassHeight;
 
     vec3 worldPos = localPos + VeilCamera.CameraPosition;
     float grassGradient = getGrassHeightGradient(pos.y);
     float windtexture = texture(WindNoise, (worldPos.xz * 0.03) + GameTime * 100 + rand* 0.1).r - 0.3;
-    float heightTexture = clamp((texture(WindNoise, (WorldPos.xz * 0.1)).r * texture(WindNoise, (WorldPos.xz * 0.01)).r), 0.0, 1.0);
-    heightTexture = 2.5 * (heightTexture - 0.5) + 0.5;
+    float heightTexture = blade.w;
     localPos.y += heightTexture * grassGradient;
     localPos.xz -= 2 * (grassGradient * grassGradient) * (windtexture * windStrength) * (grassHeight + heightTexture);
     tempNormal.y = 2 * (grassGradient * grassGradient) * (windtexture * windStrength) * (grassHeight + heightTexture);

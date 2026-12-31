@@ -16,12 +16,8 @@ vec3 BloomLod(float scale, vec2 offset){
 }
 
 void main(){
-	vec4 color = texture(DiffuseSampler0, texCoord);
-
-
-    fragColor = color;
-    int transParentMat = 0;
-    color = vec4(0.0, 0.0, 0.0, 1.0);
+    if (texCoord.y > 0.5) { fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+    vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
     float scale = 2.0;
     float offset = 0;
     for (int i = 0; i < 5; i++) {
@@ -31,7 +27,6 @@ void main(){
     }
 
     float Brightness = 1.00 * dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
-    float handDepth = texture(HandDepth, texCoord).r;
 
 
 	if (Brightness >= 1.0) {

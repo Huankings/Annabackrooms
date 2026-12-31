@@ -40,6 +40,7 @@ SP-Backrooms Revamped 1.1.8 的 Minecraft 1.21.1 Fabric 移植工程。沿用原
 - 配置文件为实例目录下的 `config/spb-revamped.json`。单人用 `exitSpawnRadius`，专服用 `server.properties` 中的 `backrooms-exit-spawn-radius`，默认 300。建议在建档前确定，修改后已生成的房间不会自动重铺。
 - `enableVoiceMimic` 由服务端控制，默认开启。第 0 层的窃皮者可模仿公开语音，每位玩家最多缓存 20 条短句，每条约 4 秒以内。语音只保留在内存中，离层、断线或停服会清理。私人群组语音不参与模仿。关闭后不缓存片段，公开发言时长与音量仍参与实体判定。
 - 画面过暗或帧率不足时先调整灯光距离、阴影、反射、动态模糊、草地与鸟群质量。后室内外的 VHS 开关分开设置。
+- 客户端“渲染画质”默认为均衡（`renderProfile=BALANCED`）。原画质（`ORIGINAL`）保留全分辨率环境光遮蔽和高采样，性能（`PERFORMANCE`）进一步减少反射、体积光、远景材质和鸟群计算。三档共享静态阴影复用、按层后处理和灯光批量提交，均保留手电、VHS 和单项效果开关。切换档位不会改写服务器规则。
 
 ## 从源码构建
 
@@ -59,6 +60,7 @@ SP-Backrooms Revamped 1.1.8 的 Minecraft 1.21.1 Fabric 移植工程。沿用原
 - `build` 会运行网络包往返测试、`checkPlayerState` 和 `checkLayouts`。玩家状态测试验证背包、组件同步和模拟语音缓存，布局测试使用游戏编解码器检查维度、模板和跨区块生成。它们不需要连接麦克风或开放网络端口。
 - `checkDistribution` 读取正式 JAR，检查入口类、Mixin、内嵌依赖、结构数量以及中英文语言键和占位符。
 - 使用 `runClient` 进入开发环境。使用 `runServer` 时，服主需阅读并自行决定是否接受 Minecraft EULA。开发运行目录为 `run`。
+- 独立测试客户端、逐帧记录和同视角截图的复测方法见 [渲染基准](tools/render-bench/README.md)。
 - `libs` 中的运行依赖分别来自 [Veil 1.0.0.150](https://maven.blamejared.com/foundry/veil/veil-fabric-1.21.1/1.0.0.150/) 与 [GeckoLib 4.7.6](https://modrinth.com/mod/geckolib/version/aHSu8jaP)。另有仅供编译的 [Sound Physics Remastered 1.4.15](https://modrinth.com/mod/sound-physics-remastered/version/MugPtn8A)，它不进入联机目录。构建还会从 Fabric、Ladysnake、Terraformers、Modrinth 和 Max Henkel 的仓库解析其他依赖。
 - 代码维护和资源路径见 [AGENTS.md](AGENTS.md)。
 

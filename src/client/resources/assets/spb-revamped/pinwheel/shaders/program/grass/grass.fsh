@@ -23,10 +23,10 @@ void main() {
     vec3 grassColor = mix(vec3(0.0, 0.3, 0.0), vec3(0.6, 0.7, 0.0)*0.8, grassGradient);
 
 
-    #ifdef LEVEL324
+    if (grassHeight > 1.0) {
         grassGradient = getGrassHeightGradient(worldPos.y - (31+34));
         grassColor = mix(vec3(0.3, 0.2, 0.1), vec3(0.4, 0.2, 0.0)*0.8, grassGradient);
-    #endif
+    }
     float occlusionFactor = clamp(grassGradient, 0.2, 1.0);
 
 

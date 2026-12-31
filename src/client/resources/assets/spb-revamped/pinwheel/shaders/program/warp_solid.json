@@ -2,8 +2,7 @@
   "fragment": "spb-revamped:warp_solid",
   "vertex": "spb-revamped:warp_solid",
   "definitions": [
-    "WARP",
-    "POOLROOMS"
+    "WARP"
   ],
   "textures": {
     "PoleTexture": "spb-revamped:textures/shaders/utility_pole_color.png"

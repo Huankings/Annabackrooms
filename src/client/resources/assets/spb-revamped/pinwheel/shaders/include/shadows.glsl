@@ -67,7 +67,7 @@ float dither(vec2 texCoord, vec2 ScreenSize, float spread){
 vec4 getShadow(vec4 incolor, vec2 texCoord, vec3 viewPos, vec4 normal, vec2 ScreenSize,
                 mat4 viewMatrix, mat4 IShadowViewMatrix, mat4 orthographMatrix,
                 sampler2D NoiseTex, sampler2D ShadowSampler, sampler2D ditherSample,
-                float sunsetTimer, vec3 shadowColor) {
+                float sunsetTimer, vec3 shadowColor, int profile) {
     vec4 color = incolor;
 
     //SHADOWS
@@ -85,9 +85,12 @@ vec4 getShadow(vec4 incolor, vec2 texCoord, vec3 viewPos, vec4 normal, vec2 Scre
 
             float shadowSum = 0.0;
             mat2 randRotation = randRotMat(texCoord, NoiseTex);
-            for (int x = - SHADOW_SAMPLES; x <= SHADOW_SAMPLES; x++){
-                for (int y = - SHADOW_SAMPLES; y <= SHADOW_SAMPLES; y++){
-                    vec2 offset = randRotation * vec2(x, y) * 0.5;
+            int radius = SHADOW_SAMPLES - profile;
+            float samples = float((radius * 2 + 1) * (radius * 2 + 1));
+            // 缩减样本时保持原有软阴影覆盖范围。达到最暗值后不再继续采样。
+            for (int x = -radius; x <= radius && shadowSum < samples * SHADOW_STRENGTH; x++){
+                for (int y = -radius; y <= radius; y++){
+                    vec2 offset = randRotation * vec2(x, y) * (1.5 / float(radius));
                     float shadowSampler = texture(ShadowSampler, shadowScreenSpace.xy + offset).r;
 
                     if (shadowDepth > shadowSampler){
@@ -96,7 +99,7 @@ vec4 getShadow(vec4 incolor, vec2 texCoord, vec3 viewPos, vec4 normal, vec2 Scre
                 }
             }
 
-            shadowSum /= pow(2.0 * SHADOW_SAMPLES + 1.0, 2.0);
+            shadowSum /= samples;
             color.rgb *= (clamp(1.0 - shadowSum, 1.0 - SHADOW_STRENGTH, 1.0));
         }
         else {
@@ -116,7 +119,7 @@ vec4 getShadow(vec4 incolor, vec2 texCoord, vec3 viewPos, vec4 normal, vec2 Scre
 
 vec3 getVolumetricLight(vec4 incolor, vec2 texCoord, vec3 viewPos, vec2 ScreenSize,
         mat4 viewMatrix, mat4 orthographMatrix, sampler2D ShadowSampler,
-        float sunsetTimer, vec3 shadowColor) {
+        float sunsetTimer, vec3 shadowColor, int hasShadow, int profile) {
 
     float worldDepth = length(viewPos);
     vec4 color = incolor;
@@ -128,35 +131,27 @@ vec3 getVolumetricLight(vec4 incolor, vec2 texCoord, vec3 viewPos, vec2 ScreenSi
         vec3 rayOrigin = VeilCamera.CameraPosition;
         vec3 rayDirection = normalize(viewToPlayerSpace(viewPos) + dither(texCoord, ScreenSize, 0.9) * 0.5);
             //
-        float maxDist = 80.0;
         float dist = 0.0;
         float brightness = 0.0;
 
-        //raymarch
-        for (int i = 0; i <= 150; i++) {
-            vec3 rayPosition = rayOrigin + rayDirection * dist;
-
-
-            if (dist > worldDepth){
-                break;
-            }
-
-            vec3 playerSpace = rayPosition - rayOrigin;
+        // 关闭阴影时模拟原本已经清空的深度图，不采样历史帧。
+        int stride = profile == 0 ? 1 : (profile == 1 ? 3 : 5);
+        if (hasShadow == 0) {
+            brightness = min(151.0, floor(worldDepth * 100.0) + 1.0) * 0.0002;
+        }
+        for (int i = 0; hasShadow != 0 && i <= 150 && dist <= worldDepth; i += stride) {
+            float steps = float(min(stride, 151 - i));
+            vec3 playerSpace = rayDirection * dist;
             vec3 shadowScreenSpace = getShadowCoords(playerSpace, viewMatrix, orthographMatrix);
             float shadowDepth = shadowScreenSpace.z;
             float shadowSampler = texture(ShadowSampler, shadowScreenSpace.xy).r;
 
 
             if (shadowDepth < shadowSampler){
-                brightness += 0.0002;
-                dist += 0.01;
+                brightness += 0.0002 * min(steps, floor((worldDepth - dist) * 100.0) + 1.0);
+                dist += 0.01 * steps;
             } else {
-                dist += 0.2;
-            }
-
-            if (brightness >= 0.2) {
-                brightness = 0.2;
-                break;
+                dist += 0.2 * steps;
             }
 
         }

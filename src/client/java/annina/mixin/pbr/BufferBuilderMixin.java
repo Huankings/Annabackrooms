@@ -22,11 +22,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BufferBuilderMixin implements BlockMaterial {
     @Shadow @Final private VertexFormat format;
     @Shadow protected abstract long beginElement(VertexFormatElement element);
-    @Unique private Block backrooms$block;
+    @Unique private int backrooms$id = -1;
+    @Unique private PbrRegistry.PbrMaterial backrooms$material;
 
     @Override
     public void setCurrentBlock(Block block) {
-        backrooms$block = block;
+        // 同一方块的所有面共享材质。缓存只属于当前构建线程的 BufferBuilder。
+        if (format == VertexFormats.BLOCKS) {
+            backrooms$id = block == null ? -1 : BlockIdMap.getBlockID(block);
+        } else if (format == VertexFormats.PBR) {
+            backrooms$material = block == null ? null : PbrRegistry.getMaterial(block);
+        }
     }
 
     // 1.21 在写下一个顶点时自动提交上一个顶点，此时区块的方块状态可能已经改变。
@@ -35,11 +41,11 @@ public abstract class BufferBuilderMixin implements BlockMaterial {
     private void backrooms$material(float x, float y, float z, CallbackInfoReturnable<VertexConsumer> cir) {
         if (format == VertexFormats.BLOCKS) {
             long address = beginElement(VertexFormats.MATERIAL);
-            if (address != -1L) MemoryUtil.memPutFloat(address, BlockIdMap.getBlockID(backrooms$block));
+            if (address != -1L) MemoryUtil.memPutFloat(address, backrooms$id);
         } else if (format == VertexFormats.PBR) {
             long address = beginElement(VertexFormats.PBR_PARAMS);
             if (address == -1L) return;
-            PbrRegistry.PbrMaterial material = PbrRegistry.getMaterial(backrooms$block);
+            PbrRegistry.PbrMaterial material = backrooms$material;
             MemoryUtil.memPutFloat(address, material == null ? 1f : material.zoom());
             MemoryUtil.memPutFloat(address + 4, material == null ? 16f : material.textureResolution());
             MemoryUtil.memPutFloat(address + 8, material != null && material.enableHeight() ? 1f : 0f);

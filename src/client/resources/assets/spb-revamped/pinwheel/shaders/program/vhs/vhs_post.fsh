@@ -23,6 +23,8 @@ uniform mat4 prevProjMat;
 uniform vec3 prevCameraPos;
 uniform float MotionBlurStrength;
 uniform float DistortionStrength;
+uniform int RenderProfile;
+uniform int HasHistory;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -54,39 +56,27 @@ void main() {
     vec2 uv = BarrelDistortionCoordinates(texCoord);
     //    vec2 uv = texCoord;
 
-    vec4 Distortion = texture(DiffuseSampler0, uv);
-    vec4 viginette = Viginette(uv);
-
-    float depth = texture(TotalDepth, uv).r;
-    float handDepth = texture(HandDepth, uv).r;
-    vec3 positionVS = viewPosFromDepthSample(depth, uv);
-    vec3 NDCPos = projectAndDivide(VeilCamera.ProjMat, positionVS);
-
-    vec3 cameraOffset = prevCameraPos - VeilCamera.CameraPosition;
-    vec3 playerSpace = viewToPlayerSpace(positionVS);
-
-    vec3 prevViewPos = (prevViewMat * vec4(playerSpace - cameraOffset, 1.0)).xyz;
-    vec3 prevNDCPos = projectAndDivide(prevProjMat, prevViewPos);
-
-    vec2 velocity = (NDCPos - prevNDCPos).xy;
-
-    vec4 blur3 = vec4(0.0);
-    if(handDepth >= 1.0){
-        //Motion Blur
-        #ifdef MOTION_BLUR
-                    const float kernalSize3 = 5.0;
-        const float coeff3 = 1.0 / (kernalSize3 * kernalSize3);
-        for(float x = -1.0; x <= 1.0; x += coeff3){
-        blur3 += coeff3 * texture(DiffuseSampler0, uv - vec2(velocity.x * x, velocity.y * x) * MotionBlurStrength * 0.25) * 0.5;
+    vec4 blur3 = texture(DiffuseSampler0, uv);
+    #ifdef MOTION_BLUR
+    if (HasHistory != 0 && youCantEscape == 0 && Jumpscare == 0 && texture(HandDepth, uv).r >= 1.0) {
+        vec3 pos = viewPosFromDepthSample(texture(TotalDepth, uv).r, uv);
+        vec3 previous = viewToPlayerSpace(pos) - (prevCameraPos - VeilCamera.CameraPosition);
+        vec3 previousView = (prevViewMat * vec4(previous, 1.0)).xyz;
+        vec2 delta = (projectAndDivide(VeilCamera.ProjMat, pos).xy - projectAndDivide(prevProjMat, previousView).xy)
+                     * (MotionBlurStrength * 0.25);
+        // 依据屏幕实际移动的像素数选择采样量，保持曝光和原有拖影长度。
+        float pixels = length(delta * vec2(textureSize(DiffuseSampler0, 0)));
+        if (pixels > 0.25 && previousView.z < -0.001) {
+            int taps = RenderProfile == 0 ? 50 : clamp(int(ceil(pixels * 2.0)), 3, RenderProfile == 1 ? 16 : 8);
+            blur3 = vec4(0.0);
+            for (int i = 0; i < taps; i++) {
+                float x = float(i) * (2.0 / float(taps)) - 1.0;
+                blur3 += textureLod(DiffuseSampler0, uv - delta * x, 0.0);
+            }
+            blur3 /= float(taps);
         }
-        #else
-                    blur3 = texture(DiffuseSampler0, uv);
-        #endif
-    } else {
-        blur3 = texture(DiffuseSampler0, uv);
     }
-
-
+    #endif
     if(youCantEscape == 0) {
         fragColor = blur3;
     } else {
@@ -121,5 +111,6 @@ void main() {
     fragColor.r += step(0.99994, (hash12(uv * 260.23535 + GameTime * 70.0))) * 10.0;
     vec2 vhsNoise = texture(VhsNoise, vec2(uv.x - GameTime * 3000.0, uv.y + GameTime * 5000.0)).gb * 0.1;
     fragColor.gb += vec2(vhsNoise.x * 0.9, vhsNoise.y * 0.9) * 0.2;
-    fragColor.rgb = yuv2rgb(fragColor.rgb);
+    // 直出到 Veil 的浮点目标时同样执行原 RGBA8 中转贴图的范围限制。
+    fragColor.rgb = clamp(yuv2rgb(fragColor.rgb), 0.0, 1.0);
 }

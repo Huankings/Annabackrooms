@@ -1,6 +1,6 @@
 {
   "depth": false,
   "format": "RGB8",
-  "autoClear": true,
+  "autoClear": false,
   "linear": true
 }

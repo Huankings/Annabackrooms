@@ -92,6 +92,21 @@ public class SPBRevampedClient implements ClientModInitializer {
     private static final Identifier POST_VHS = Identifier.of(SPBRevamped.MOD_ID, "vhs/vhs_post");
     private static final Identifier MIXED_SHADER = Identifier.of(SPBRevamped.MOD_ID, "vhs/mixed");
     private static final Identifier GLITCH_SHADER = Identifier.of(SPBRevamped.MOD_ID, "vhs/glitch");
+    private static final Identifier LIGHT_SHADER = Identifier.of(SPBRevamped.MOD_ID, "light/fluorescent_light");
+    private static final Identifier[] TERRAIN_PROGRAMS = programs("sky", "warp_solid", "warp_player", "pbr/pbr");
+    private static final Identifier[] POST_PROGRAMS = programs("vhs/mixed", "vhs/everything", "vhs/water",
+            "vhs/light_cone", "vhs/ssao");
+    private static final Matrix4f INVERSE_SHADOW = new Matrix4f();
+    private static final Matrix4f SHADOW_PROJECTION = ShadowMapRenderer.createProjMat();
+    private static Matrix4f sunView;
+    private static float sunsetTime;
+    private Vector3f[] flockCenters = new Vector3f[0];
+
+    private static Identifier[] programs(String... names) {
+        Identifier[] ids = new Identifier[names.length];
+        for (int i = 0; i < names.length; i++) ids[i] = Identifier.of(SPBRevamped.MOD_ID, names[i]);
+        return ids;
+    }
 
     static boolean inBackrooms = false;
     public static boolean isLightning = false;
@@ -111,6 +126,7 @@ public class SPBRevampedClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        VhsBlit.register();
         annina.entity.EntityClientInitializer.init();
         annina.clientWrapper.ClientWrapper.init();
         annina.networking.ClientPackets.register();
@@ -170,6 +186,8 @@ public class SPBRevampedClient implements ClientModInitializer {
 
             @Override
             public void reload(ResourceManager manager) {
+                ShadowMapRenderer.invalidate();
+                PreviousUniforms.reset();
                 BlockIdMap.registerBlockID((blockIdMap) -> {
                     blockIdMap.put(ModBlocks.POOL_TILES, 18);
                     blockIdMap.put(ModBlocks.CEILINGLIGHT, 15);
@@ -208,6 +226,7 @@ public class SPBRevampedClient implements ClientModInitializer {
         VeilEventPlatform.INSTANCE.onVeilRenderLevelStage((stage, levelRenderer, bufferSource, poseStack, viewMatrix, projectionMatrix, renderTick, counter, camera, frustum) -> {
             float partialTicks = counter.getTickDelta(false);
             if (ShadowMapRenderer.isRenderingShadowMap()) return;
+            if (camera != null) SPBRevampedClient.camera = camera;
             if (stage == Stage.AFTER_BLOCK_ENTITIES && shouldRenderCameraEffect() && isInLevel(BackroomsLevels.POOLROOMS_BACKROOMS_LEVEL)) {
                 // 记录半透明水面绘制前的深度和颜色，用来计算折射与水下焦散。
                 var opaque = VeilRenderSystem.renderer().getFramebufferManager().getFramebuffer(Identifier.of(SPBRevamped.MOD_ID, "opaque_scene"));
@@ -229,8 +248,12 @@ public class SPBRevampedClient implements ClientModInitializer {
                 var level = getCurrentBackroomsLevel().orElse(null);
                 boolean litHallway = level instanceof Level0BackroomsLevel level0
                         && level0.getLightState() == BackroomsLevelWithLights.LightState.ON;
-                for (String path : new String[]{"sky", "warp_solid", "warp_player", "pbr/pbr"}) {
-                    ShaderProgram program = manager.getShader(Identifier.of(SPBRevamped.MOD_ID, path));
+                // 同一帧的地形、灯光和后处理共用相机与太阳快照，避免过渡时取到不同角度。
+                prepareWorldUniforms(world);
+                ShaderProgram fluorescent = manager.getShader(LIGHT_SHADER);
+                if (fluorescent != null) fluorescent.setFloat("warAngle", getWarpTimer(world));
+                for (Identifier id : TERRAIN_PROGRAMS) {
+                    ShaderProgram program = manager.getShader(id);
                     if (program != null) {
                         applyWorldUniforms(program, world);
                         program.setInt("VanillaLighting", !shouldRenderCameraEffect() || level == null || level.hasVanillaLighting() ? 1 : 0);
@@ -239,32 +262,26 @@ public class SPBRevampedClient implements ClientModInitializer {
                     }
                 }
             }
-            if(camera != null){
-                SPBRevampedClient.camera = camera;
-            }
 
             MinecraftClient client = MinecraftClient.getInstance();
             World clientWorld = client.world;
-            if (clientWorld != null && !ShadowMapRenderer.isRenderingShadowMap()) {
-                //*Only render the shadow map when in the poolrooms
-                if (ConfigStuff.enableShadows && shouldRenderCameraEffect() && clientWorld.getRegistryKey() == BackroomsLevels.POOLROOMS_WORLD_KEY) {
-                    if (stage == Stage.AFTER_SKY) {
-                        if (camera != null) {
-                            ShadowMapRenderer.renderShadowMap(camera, partialTicks, clientWorld);
-                        }
+            if (clientWorld != null) {
+                if (stage == Stage.AFTER_SKY) {
+                    boolean shadows = camera != null && ConfigStuff.enableShadows && shouldRenderCameraEffect();
+                    if (shadows && clientWorld.getRegistryKey() == BackroomsLevels.POOLROOMS_WORLD_KEY) {
+                        ShadowMapRenderer.renderShadowMap(camera, partialTicks, clientWorld);
+                    } else if (shadows && !cutsceneManager.fall && clientWorld.getRegistryKey() == BackroomsLevels.LEVEL0_WORLD_KEY) {
+                        ShadowMapRenderer.renderLevel0ShadowMap(camera, clientWorld);
+                    } else {
+                        ShadowMapRenderer.invalidate();
                     }
                 }
 
-                if (!cutsceneManager.fall) {
-                    if (ConfigStuff.enableShadows && shouldRenderCameraEffect() && clientWorld.getRegistryKey() == BackroomsLevels.LEVEL0_WORLD_KEY) {
-                        if (stage == Stage.AFTER_SKY) {
-                            if (camera != null) {
-                                ShadowMapRenderer.renderLevel0ShadowMap(camera, clientWorld);
-                            }
-                        }
-                    }
+                if (birdRenderer != null && (clientWorld.getRegistryKey() != BackroomsLevels.INFINITE_FIELD_WORLD_KEY
+                        || ConfigStuff.birdQuality == BirdQuality.DISABLED)) {
+                    birdRenderer.close();
+                    birdRenderer = null;
                 }
-
                 if (clientWorld.getRegistryKey() == BackroomsLevels.INFINITE_FIELD_WORLD_KEY) {
                     if (VeilRenderSystem.computeSupported() && stage == Stage.AFTER_SOLID_BLOCKS) {
                         if (this.grassRenderer == null) {
@@ -280,10 +297,20 @@ public class SPBRevampedClient implements ClientModInitializer {
                         if (this.birdRenderer != null && ConfigStuff.birdQuality != BirdQuality.DISABLED) {
                             ShaderProgram shader = VeilRenderSystem.renderer().getShaderManager().getShader(BirdRenderer.computeShaderPath);
                             if (shader != null) {
-                                List<Vector3f> vector3fcs = FlockManager.getFlockCenters().stream().map((vec3d -> new Vector3f((float) vec3d.x, (float) vec3d.y, (float) vec3d.z))).toList();
-                                shader.setVectors("FlockCenters", vector3fcs.toArray(new Vector3fc[0]));
-                                shader.setInt("FlockAmount", ConfigStuff.birdQuality.getFlockCount());
-                                this.birdRenderer.render();
+                                List<Vec3d> centers = FlockManager.getFlockCenters();
+                                if (flockCenters.length != centers.size()) {
+                                    flockCenters = new Vector3f[centers.size()];
+                                    java.util.Arrays.setAll(flockCenters, i -> new Vector3f());
+                                }
+                                for (int i = 0; i < centers.size(); i++) {
+                                    Vec3d v = centers.get(i);
+                                    flockCenters[i].set((float) v.x, (float) v.y, (float) v.z);
+                                }
+                                if (flockCenters.length != 0) {
+                                    shader.setVectors("FlockCenters", flockCenters);
+                                    shader.setInt("FlockAmount", flockCenters.length);
+                                    this.birdRenderer.render();
+                                }
                             }
                         }
                     }
@@ -298,9 +325,6 @@ public class SPBRevampedClient implements ClientModInitializer {
                 } else if (this.grassRenderer != null) {
                     this.grassRenderer.close();
                     this.grassRenderer = null;
-                } else if (this.birdRenderer != null) {
-                    this.birdRenderer.close();
-                    this.birdRenderer = null;
                 }
             }
 
@@ -318,6 +342,7 @@ public class SPBRevampedClient implements ClientModInitializer {
                         }
                     } else if (postProcessingManager.isActive(VHS_POST)) {
                         postProcessingManager.remove(VHS_POST);
+                        PreviousUniforms.reset();
                     }
                 }
 
@@ -368,8 +393,9 @@ public class SPBRevampedClient implements ClientModInitializer {
                 PlayerComponent playerComponent = InitializeComponents.PLAYER.get(player);
 
                 if (VHS_POST.equals(name)) {
-                    for (String path : new String[]{"mixed", "everything", "water", "light_cone", "ssao", "highlights"}) {
-                        ShaderProgram pass = context.getShader(Identifier.of(SPBRevamped.MOD_ID, "vhs/" + path));
+                    VhsBlit.prepare(client.world, playerComponent.getGlitchTimer());
+                    for (Identifier id : POST_PROGRAMS) {
+                        ShaderProgram pass = context.getShader(id);
                         if (pass != null) applyWorldUniforms(pass, client.world);
                     }
                     ShaderProgram shaderProgram = context.getShader(POST_VHS);
@@ -396,6 +422,8 @@ public class SPBRevampedClient implements ClientModInitializer {
                         }
 
                         shaderProgram.setFloat("MotionBlurStrength", ConfigStuff.motionBlurStrength);
+                        shaderProgram.setInt("RenderProfile", ConfigStuff.renderProfile.ordinal());
+                        shaderProgram.setInt("HasHistory", PreviousUniforms.prevModelViewMat == null ? 0 : 1);
                         shaderProgram.setFloat("DistortionStrength", ConfigStuff.VHSDistortionMultiplier);
                     }
 
@@ -468,7 +496,7 @@ public class SPBRevampedClient implements ClientModInitializer {
                     }
                 });
 
-                PreviousUniforms.update();
+                if (VHS_POST.equals(name)) PreviousUniforms.update();
             }
         }));
 
@@ -489,8 +517,16 @@ public class SPBRevampedClient implements ClientModInitializer {
 
         }));
 
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> {
+            ShadowMapRenderer.invalidate();
+            PreviousUniforms.reset();
+        });
+
         //*For some reason veil lights aren't removed when you leave the game
         ClientConnectionEvents.DISCONNECT.register(client -> {
+            ShadowMapRenderer.invalidate();
+            PreviousUniforms.reset();
+            camera = null;
             ClientPlayerEntity player = client.player;
             if (player != null) {
                 PlayerComponent playerComponent = InitializeComponents.PLAYER.get(player);
@@ -607,20 +643,26 @@ public class SPBRevampedClient implements ClientModInitializer {
 
     public static void applyWorldUniforms(MutableUniformAccess access, World world) {
         if (cameraBobOffset != null) access.setVector("cameraBobOffset", cameraBobOffset);
-        access.setFloat("sunsetTimer", PoolroomsDayCycle.getDayTime(world));
+        access.setFloat("sunsetTimer", sunsetTime);
+        access.setInt("RenderProfile", ConfigStuff.renderProfile.ordinal());
+        access.setInt("HasPoolShadow", ConfigStuff.enableShadows && ShadowMapRenderer.hasPoolShadow() ? 1 : 0);
+        access.setInt("HasPoolWater", world.getRegistryKey() == BackroomsLevels.POOLROOMS_WORLD_KEY ? 1 : 0);
+        access.setInt("IsLevel324", world.getRegistryKey() == BackroomsLevels.LEVEL324_WORLD_KEY ? 1 : 0);
+        access.setInt("IsInfiniteField", world.getRegistryKey() == BackroomsLevels.INFINITE_FIELD_WORLD_KEY ? 1 : 0);
         access.setFloat("warpAngle", getWarpTimer(world));
-        if (camera != null) setShadowUniforms(access, world);
+        if (sunView != null) {
+            access.setMatrix("viewMatrix", sunView);
+            access.setMatrix("IShadowViewMatrix", INVERSE_SHADOW);
+            access.setMatrix("orthographMatrix", SHADOW_PROJECTION);
+        }
     }
 
-    public static void setShadowUniforms(MutableUniformAccess access, World world) {
-        Matrix4f level0ViewMat = ShadowMapRenderer.createShadowModelView(camera.getPos().x, camera.getPos().y, camera.getPos().z, true).peek().getPositionMatrix();
-        Matrix4f viewMat = ShadowMapRenderer.createShadowModelView(camera.getPos().x, camera.getPos().y, camera.getPos().z, world, true).peek().getPositionMatrix();
-
-        access.setMatrix("level0ViewMatrix", level0ViewMat);
-        access.setMatrix("viewMatrix", viewMat);
-        access.setMatrix("IShadowViewMatrix", viewMat.invert());
-
-        access.setMatrix("orthographMatrix", ShadowMapRenderer.createProjMat());
+    private static void prepareWorldUniforms(World world) {
+        sunsetTime = PoolroomsDayCycle.getDayTime(world);
+        if (camera == null) return;
+        Vec3d pos = camera.getPos();
+        sunView = ShadowMapRenderer.createShadowModelView(pos.x, pos.y, pos.z, world, true).peek().getPositionMatrix();
+        sunView.invert(INVERSE_SHADOW);
     }
 
     public static float getWarpTimer(World world) {

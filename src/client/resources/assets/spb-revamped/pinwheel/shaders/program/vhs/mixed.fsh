@@ -12,6 +12,11 @@ uniform sampler2D CloudNoise1;
 uniform sampler2D CloudNoise2;
 
 uniform sampler2D SSAOSampler;
+uniform sampler2D HalfSSAOSampler;
+uniform int RenderProfile;
+uniform int HasPoolShadow;
+uniform int IsLevel324;
+uniform int IsInfiniteField;
 uniform sampler2D ShadowSampler;
 uniform sampler2D ditherSample;
 uniform sampler2D NoiseTex;
@@ -59,13 +64,12 @@ void main(){
 
     int Mat2 = int(round(texture(OpaqueMatSampler, texCoord).r));
 
-    color.rgb *= clamp(blur(7.0, 0.001, SSAOSampler, texCoord).rgb * 2.0, vec3(0.15), vec3(1.0));
+    vec3 ao = RenderProfile == 0 ? blur(7.0, 0.001, SSAOSampler, texCoord).rgb
+                                 : blur(7.0, 0.001, HalfSSAOSampler, texCoord).rgb;
+    color.rgb *= clamp(ao * 2.0, vec3(0.15), vec3(1.0));
 
-//    #ifdef POOLROOMS
     if (Mat2 != 15) {
-        #if defined(SHADOWS) && defined(POOLROOMS)
-            color = getShadow(color, texCoord, viewPos, normal, ScreenSize, viewMatrix, IShadowViewMatrix, orthographMatrix, NoiseTex, ShadowSampler, ditherSample, sunsetTimer, shadowColor);
-        #endif
+        if (HasPoolShadow != 0) color = getShadow(color, texCoord, viewPos, normal, ScreenSize, viewMatrix, IShadowViewMatrix, orthographMatrix, NoiseTex, ShadowSampler, ditherSample, sunsetTimer, shadowColor, RenderProfile);
     } else {
         //Sun
         vec3 rd = viewDirFromUv(texCoord);
@@ -76,15 +80,11 @@ void main(){
         }
         color.rgb += texture(Stars, rd.xz * 0.9).rgb * clamp(sin(sunsetTimer*3.5), 0.0, 1.0);
     }
-//    #endif
-
-    #ifdef INFINITE_FIELD
+    if (IsInfiniteField != 0) {
         color = linear_fog(color, length(viewPos), -10, 90, vec4(vec3(0.8), 1.0));
-    #endif
-
-    #ifdef LEVEL324
+    } else if (IsLevel324 != 0) {
         color = linear_fog(color, length(viewPos), -10, 90, vec4(vec3(0), 1));
-    #endif
+    }
 
     if (isLightning == 1) {
         color = texture(DiffuseSampler0, texCoord);

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Annabackrooms · 渲染性能与画面对比</title>
+<style>
+:root{--paper:#141614;--text:#f2f2e9;--muted:#b7bab1;--accent:#e4ee8e;--line:#363b35;--coral:#ffab95;--panel:#1e211d;--font:Inter,"Segoe UI",Arial,"Microsoft YaHei UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;background:var(--paper);color:var(--text);font:16px/1.65 var(--font);font-variant-numeric:tabular-nums}
+::selection{background:var(--accent);color:#151913}a{color:inherit;text-decoration:none}a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+main,header,footer{width:min(1216px,93%);margin:0 auto}header,nav,.hero,.heading,.tools,.modes,.tabs,.downloads,.shot-title,.data,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer,.hero,.heading,.tools,.shot-title{justify-content:space-between}header{padding:24px 0 19px;border-bottom:1px solid var(--line)}
+.logo{display:inline-flex;gap:13px;align-items:center;font-size:14px;letter-spacing:.15em;font-weight:700}
+.logo i{width:32px;height:19px;display:inline-block;background:repeating-linear-gradient(90deg,var(--accent) 0 5px,transparent 5px 9px);transform:skew(-23deg);margin-left:4px}
+nav,footer,.downloads,.data{font-size:14px;color:var(--muted)}nav{gap:26px}
+.hero{padding:38px 0 26px}.eyebrow,.id{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(32px,4vw,51px);letter-spacing:-.04em;line-height:1.25;margin:8px 0 10px}
+h2{font-size:clamp(21px,2.4vw,29px);letter-spacing:-.033em}h3{font-size:21px}p{color:var(--muted);max-width:85ch;line-height:1.8}p+p{margin-top:7px}
+.hero p,.caption,.sub,.explain,.hint{font-size:14px;color:var(--muted)}.result{text-align:right}.result .change{font-size:clamp(40px,5vw,65px);line-height:1.1;font-weight:600;letter-spacing:-.04em}
+.id{margin-right:14px;font-family:Consolas,monospace;vertical-align:.22em}.gain{color:var(--accent)}.loss{color:var(--coral)}
+.pose{margin-bottom:12px}.tabs.secondary{margin:-10px 0 16px}
+@media print{.tabs.secondary{display:none!important}}
+.heading{gap:4px 24px;padding:7px 0 14px}.scroll{overflow-x:auto}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}
+th,td{padding:10px clamp(10px,1.2vw,20px);border-bottom:1px solid var(--line);vertical-align:middle}th{font-weight:600;text-align:left}
+thead th{font-weight:400;color:var(--muted);font-size:14px;background:var(--panel);text-align:right;border-top:1px solid var(--line)}
+thead th:first-child{text-align:left}tbody tr:hover{background:#20241e}th a b{font-size:14px;font-weight:400;color:var(--muted)}
+td span{color:var(--muted)}td em,.shot-title em{color:#90978c;margin:0 9px;font-style:normal}.fps{position:relative;width:14%;background-clip:content-box}
+.fps b{display:block;font-size:17px;font-weight:600;position:relative;margin-bottom:3px}.fps i{position:absolute;bottom:6px;height:3px;left:0;background:#8a9286;max-width:calc(100% - 5px)}
+.new i{background:var(--accent)}.change{font-weight:600}.extra th{font-weight:400}
+.caption{padding:11px 0 0}.summary{margin-top:18px;padding-left:18px;border-left:2px solid var(--accent)}
+.summary:empty,.settings:empty{display:none}.summary p{color:var(--text)}section+section{border-top:1px solid var(--line);margin-top:42px;padding-top:20px}
+.settings{display:grid;gap:15px 26px;grid-template-columns:repeat(auto-fit,minmax(min(236px,100%),1fr));padding-top:16px}dt{font-size:13px;color:var(--muted)}dd{font-weight:500;overflow-wrap:anywhere}
+.tabs,.modes{gap:4px}.tools{margin-bottom:18px}.tabs a,.modes button{color:var(--muted);border:none;background:none;cursor:pointer;border-radius:4px;padding:7px 13px;font:500 15px/1.5 var(--font)}
+.tabs a:hover,.modes button:hover{text-decoration:none;color:var(--text);background:var(--line)}
+.tabs a[aria-current=true]{background:var(--accent);color:#141713}.modes{background:var(--panel);padding:3px;border-radius:6px}
+.modes button[aria-pressed=true]{background:#41473d;color:var(--text)}
+.shot-title{margin:0 0 11px;gap:4px 17px}.shot-title div{font-size:18px;font-weight:600}.shot-title div>span:first-child{color:var(--muted)}
+article{margin-top:15px}.stage{--cut:50%;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;gap:8px;user-select:none}
+.stage>div{position:relative}.stage img{width:100%;height:auto;display:block}.stage small{position:absolute;top:14px;background:rgba(0,0,0,.72);font-weight:600;color:white;font-size:13px;padding:4px 10px;border-radius:3px}
+.stage .before{order:-1}.before small{left:14px}.after small{right:14px}.stage input,.stage .line{display:none}
+[data-mode=split] .stage,[data-mode=before] .stage,[data-mode=after] .stage{display:block}
+[data-mode=split] .before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+[data-mode=split] .line{display:block;width:2px;background:white;position:absolute;top:0;bottom:0;left:var(--cut);transform:translateX(-50%);box-shadow:0 0 5px #0008}
+[data-mode=split] .line:after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--accent);font-size:22px;text-align:center;color:#141713;border-radius:50%;width:36px;height:36px;line-height:33px;box-shadow:0 0 5px #0008}
+[data-mode=split] input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.stage:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:4px}
+[data-mode=after] .before,[data-mode=before] .after{display:none}
+.downloads{gap:4px 16px;margin:12px 0}.downloads span{margin-right:auto}.downloads a,.data a{color:var(--text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#7a8177}
+.downloads a:hover,.data a:hover{color:var(--accent)}.hint{margin-bottom:12px}.explain{max-width:94ch}.data{margin:22px 0;gap:10px 24px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;color:var(--accent)}details table{margin-top:12px;font-size:14px}footer{border-top:1px solid var(--line);margin-top:35px;padding:24px 0 40px}
+@media(max-width:960px){.hero{padding:28px 0}.scroll{border-right:1px solid var(--line)}th:first-child{position:sticky;background:var(--paper);left:0;z-index:2;box-shadow:1px 0 var(--line)}.hint{width:100%}.fps{min-width:100px}table{font-size:15px}}
+@media(max-width:680px){.result{text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.result .change{font-size:36px}.logo{font-size:12px}header{gap:11px;padding:18px 0 12px}.tabs a,.modes button{font-size:14px;padding:6px 9px}.downloads span{width:100%}.stage small{top:6px;font-size:12px;padding:3px 6px}.before small{left:6px}.after small{right:6px}th,td{padding:9px}.settings{grid-template-columns:1fr 1fr;gap:10px}dd{font-size:14px}.shot-title div{font-size:16px}}
+@media print{body{background:white;color:#222;--paper:white;--text:black;--muted:#333;--accent:#275233;--line:#ccc;--panel:#eee;--coral:#8f301a;font-size:12px}nav,.downloads,.tools,.data,.hint,footer,details,.stage small,.line,.stage input{display:none!important}article[hidden]{display:block!important}article{break-inside:avoid}article .stage{display:grid!important;gap:4px}.stage .before,.stage .after{display:block!important;position:relative!important;clip-path:none!important}.scroll{overflow:visible}table,.fps b,thead th{font-size:11px}th,td{padding:5px}.fps{min-width:0}th:first-child{position:static}.fps i{display:none}header{padding:0 0 8px}.hero{padding:16px 0}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header id="top"><div class="logo"><i aria-hidden="true"></i>ANNABACKROOMS</div>
+<nav><a href="#fps">帧率</a><a href="#shots">截图对比</a><a href="#method">测试方法</a></nav></header>
+<main>
+<div class="hero">
+    <div><div class="eyebrow">Minecraft 1.21.1　 /　 Fabric　 /　 Veil</div>
+        <h1>渲染性能与画面对比</h1>
+        <p>六个后室层级与主世界　·　{{dimensions}}　·　共 {{total}} 帧</p></div>
+    <div class="result">{{summary}}<div class="sub">七组固定机位的帧率变化（几何平均）</div></div>
+</div>
+<section id="fps">
+    <div class="heading"><h2><span class="id">01</span>各场景表现</h2><span class="sub">优化前 → 优化后　 ·　 帧率越高越好，帧时间越低越好</span></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="各场景帧率和帧时间">
+    <table>
+        <thead><tr><th scope="col">场景</th><th scope="col">优化前 FPS</th><th scope="col">优化后 FPS</th><th scope="col">帧率变化</th>
+        <th scope="col">1% Low (FPS)</th><th scope="col">P95 (ms)</th><th scope="col">P99 (ms)</th></tr></thead>
+        <tbody>{{htmlrows}}</tbody>
+    </table></div>
+    <div class="caption">点击层名可查看对应截图。横线使用相同的帧率刻度。各项变化按未四舍五入的数据计算。</div>
+    <div class="summary">{{notes}}</div>
+    <dl class="settings">{{settings}}</dl>
+</section>
+<section id="shots">
+    <div class="heading"><h2><span class="id">02</span>同视角截图</h2><span class="sub">直接显示游戏原始 PNG</span></div>
+    <div class="tools"><div class="tabs" aria-label="选择层级">{{links}}</div>
+        <div class="modes" role="group" aria-label="对比方式">
+            <button data-mode="split">拖动对比</button><button data-mode="both">并排</button>
+            <button data-mode="before">优化前</button><button data-mode="after">优化后</button>
+        </div>
+    </div>
+    {{shadowLinks}}
+    <div class="hint">左右拖动分界线可检查画面细节。水波、风吹草地和录像噪点会随时间变化。</div>
+    <div id="gallery">{{gallery}}</div>
+</section>
+{{postSection}}
+<section id="method">
+    <div class="heading"><h2><span class="id">03</span>测试方法与原始数据</h2></div>
+    <div class="explain">
+        <p>每个场景合并当组所有轮次的逐帧记录。平均 FPS 等于总帧数除以总采样秒数。1% Low 取耗时最长的 1% 帧（数量向上取整），用 1,000 除以这些帧的平均毫秒数。</p>
+        <p>P95 和 P99 采用最近秩法计算。例如 P99 为 20 ms，表示至少 99% 的帧耗时不超过 20 ms。较慢的帧会拉低 1% Low，可能使瞬间卡顿更明显。</p>
+        <p>总览取七个固定机位各自优化后与优化前平均 FPS 比值的几何平均，再换算为百分比。每个机位等权。测试结果仅代表当前设备与所选场景，小幅差异可能来自运行波动。</p>
+    </div>
+    <div class="data"><a href="summary.csv" download>场景汇总 CSV ↓</a><a href="rounds.csv" download>逐轮统计 CSV ↓</a>
+        <a href="before/frames.csv" download="frames-before.csv">优化前逐帧数据 ↓</a>
+        <a href="after/frames.csv" download="frames-after.csv">优化后逐帧数据 ↓</a>{{extraFiles}}</div>
+    {{extraControl}}
+    <details><summary>展开每轮帧数、采样时长与统计结果</summary><div class="scroll">
+        <table><thead><tr><th>场景</th><th>版本</th><th>轮次</th><th>帧数</th><th>时长 (s)</th><th>平均 FPS</th>
+        <th>1% Low (FPS)</th><th>P95 (ms)</th><th>P99 (ms)</th>{{postHeading}}</tr></thead><tbody>{{roundRows}}</tbody></table>
+    </div></details>
+</section>
+</main>
+<footer><span>Annabackrooms　 /　 客户端渲染测试</span><a href="#top">回到顶部 ↑</a></footer>
+<script>
+'use strict';
+const gallery = document.getElementById('gallery');
+const shots = [...gallery.querySelectorAll('[data-shot]')];
+const tabs = [...document.querySelectorAll('.tabs a')];
+const controls = [...document.querySelectorAll('button[data-mode]')];
+function setMode(mode) {
+    gallery.dataset.mode = mode;
+    for (const button of controls) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+}
+function selectScene(id) {
+    const scene = shots.find(s=>s.id===id);
+    if (!scene) return false;
+    for (const s of shots) s.hidden = s!==scene;
+    for (const tab of tabs) tab.setAttribute('aria-current',String(tab.hash==='#'+id));
+    return true;
+}
+function goToScene() {
+    if (selectScene(location.hash.slice(1))) document.getElementById('shots').scrollIntoView();
+}
+for (const button of controls) button.addEventListener('click',()=>setMode(button.dataset.mode));
+for (const slider of gallery.querySelectorAll('input')) {
+    const update = () => slider.parentNode.style.setProperty('--cut',slider.value+'%');
+    update();
+    slider.addEventListener('input',update);
+}
+for (const a of document.querySelectorAll('a[href^="#"]')) {
+    if(!shots.some(s=>'#'+s.id===a.hash)) continue;
+    a.addEventListener('click',event=>{
+        if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if(location.hash!==a.hash) history.pushState(null,'',a.hash);
+        goToScene();
+    });
+}
+setMode('split');
+selectScene(shots[0].id);
+window.addEventListener('hashchange',goToScene);
+goToScene();
+</script>
+</body>
+</html>
