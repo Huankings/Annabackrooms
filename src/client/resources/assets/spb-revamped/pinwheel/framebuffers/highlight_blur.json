@@ -2,5 +2,7 @@
   "depth": false,
   "format": "RGBA8",
   "autoClear": false,
-  "linear": true
+  "filter": {
+    "blur": true
+  }
 }

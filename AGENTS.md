@@ -35,3 +35,19 @@
 - 两个 JavaExec 测试位于 `src/test/java`，单独启动 JVM。布局测试在内存中引导原版注册表，读取真实模板和数据包。玩家状态测试使用模拟语音帧。
 - 提交前检查发行 JAR 里存在主端和客户端入口、两个语言文件、结构模板、Mixin、访问声明、内嵌依赖。不要打包运行存档、开发测试入口、日志或用户配置。
 - 运行验证参考 [多人测试流程](MULTIPLAYER_TEST.md)。按实际验证情况区分编译、客户端进世界、独立服完整启动与真人多人测试。首次启动专服由服主自行决定是否同意 Minecraft EULA。
+
+## 本机发行包兼容测试
+
+整合包回归使用现有的 PCL 隔离副本。脚本把下列目录同时用作工作目录和 `--gameDir`，版本 ID 取目录名，资源与库取上两级的 `.minecraft`。不要向同级原实例 `1.21.1-Fabric 0.17.2` 写入文件。Gradle 的 `runClient` 仍使用开发目录 `run`。
+
+```powershell
+$gameDir = 'D:\mc\哈比快车整合包\versions\列车对方测试\.minecraft\versions\Annabackrooms-1.21.1-CompatTest'
+$versionId = Split-Path -Leaf $gameDir
+$mods = Join-Path $gameDir 'mods'
+$log = Join-Path $gameDir 'logs\latest.log'
+```
+
+- 副本使用 Minecraft 1.21.1、Java 21、Loader 0.17.2、Fabric API 0.116.19+1.21.1，完整组合见 [README](README.md#modern-ui-兼容测试)。关闭副本后，按 README 中的命令仅替换后室发行 JAR。不要同步整个 `build/playtest/mods`，以免带入另一份 Fabric API。
+- 可复用 `saves/ModernUI-Compat-441122` 做界面和渲染回归。需要验证首次生成时另建存档。完整组合连启三次，检查中文输入、容器提示、手电、阴影、切层和重新进存档。在主菜单、主世界和第 0 层重载资源，第 0 层连续三次，每次等加载结束。对照组仅临时移出副本内的 Modern UI，结束后恢复。
+- `OptionalMixins` 按 `modernui` 启用客户端 `VeilImGuiFontManagerMixin`。升级 Veil 时复核开发与发行 JAR 中 `ImGuiFontManager.lambda$reload$3(Ljava/util/Map;)V` 的参数和字体 ID 转换。正常日志应有 `Built veil:jetbrains_mono` 和 `Built veil:remixicon`，无 `Font Atlas not built`。仅故障对照可用 `-Dveil.disableImgui=true`，验收时移除整个参数，设成 `false` 仍会禁用 ImGui。
+- 临时脚本、测试入口放在工程 `work` 下，按次附加。结束后清理本次临时文件，保留副本、必要日志及截图，最后用含新发行包的八模组组合复核启动。不要保存启动器账户凭据。

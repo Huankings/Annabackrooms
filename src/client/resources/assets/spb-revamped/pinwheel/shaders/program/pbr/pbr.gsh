@@ -14,37 +14,29 @@ in vec2 TexCoord2[];
 in vec4 LightmapColor[];
 in vec3 normall[];
 in vec2 WorldFacePos[];
-in vec3 WorldPos[];
+in vec2 FaceRay[];
 in vec3 position[];
-in float zoom[];
-flat in int resolution[];
 flat in int enableHeight[];
 in float depth[];
 
 out vec4 vertexColor;
 out vec2 texCoord0;
-out vec2 texCoordOffset;
+flat out vec4 spriteBounds;
 out vec2 texCoord2;
 out vec4 lightmapColor;
 out vec3 normal;
 out vec2 worldFacePos;
-out vec3 worldPos;
+out vec2 faceRay;
 out vec3 Pos;
-out float Zoom;
-flat out int Resolution;
 flat out int Enableheight;
 out float Depth;
 out mat3 TBN;
 
 void main() {
-    float u = 1.0;
-    float v = 1.0;
-    for(int i = 0; i < 3; i++){
-        u = min(TexCoord0[i].x, u);
-        v = min(TexCoord0[i].y, v);
-    }
-
-    texCoordOffset = vec2(u, v);
+    // 地形四边形拆分出的每个三角形都含有矩形 UV 的两个对角点。
+    // 直接取模型烘焙后的实际范围，兼容只占一小条纹理的铁丝网侧面和不同分辨率的资源包。
+    vec2 uvMin = min(TexCoord0[0], min(TexCoord0[1], TexCoord0[2]));
+    vec2 uvMax = max(TexCoord0[0], max(TexCoord0[1], TexCoord0[2]));
 
     //TBN MATRIX
     vec3 edge0 = gl_in[1].gl_Position.xyz - gl_in[0].gl_Position.xyz;
@@ -60,10 +52,12 @@ void main() {
     vec3 T = normalize((VeilCamera.ViewMat * vec4(tangent, 0.0)).xyz);
     vec3 B = normalize((VeilCamera.ViewMat * vec4(biTangent, 0.0)).xyz);
     vec3 N = normall[1];
-    TBN = mat3(T, B, N);
-    TBN = transpose(TBN);
+    mat3 basis = transpose(mat3(T, B, N));
 
     for(int i = 0; i < 3; i++){
+        // EmitVertex 之后输出变量的值未定义，三角形共享的边界和切线基也必须逐顶点写入。
+        spriteBounds = vec4(uvMin, uvMax);
+        TBN = basis;
         gl_Position = ProjMat * ModelViewMat * gl_in[i].gl_Position;
         vertexColor = VertexColor[i];
         texCoord0 = TexCoord0[i];
@@ -71,10 +65,8 @@ void main() {
         lightmapColor = LightmapColor[i];
         normal = normall[i];
         worldFacePos = WorldFacePos[i];
-        worldPos = WorldPos[i];
+        faceRay = FaceRay[i];
         Pos = position[i];
-        Zoom = zoom[i];
-        Resolution = resolution[i];
         Enableheight = enableHeight[i];
         Depth = depth[i];
         EmitVertex();

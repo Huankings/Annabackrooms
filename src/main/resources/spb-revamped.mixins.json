@@ -50,6 +50,7 @@
     "hudandresolution.InGameHudMixin",
     "hudandresolution.VideoOptionsScreenMixin",
     "lightmap.PoolroomsSkylightColor",
+    "modernuicompat.VeilImGuiFontManagerMixin",
     "pbr.BufferBuilderMixin",
     "pbr.ChunkBuilderMixin",
     "pbr.RebuildTaskMixin",

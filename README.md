@@ -21,6 +21,38 @@ SP-Backrooms Revamped 1.1.8 的 Minecraft 1.21.1 Fabric 移植工程。沿用原
 
 原模组声明与 Sodium、Iris、Lithium、Indium、OptiFine、Phosphor、Create 和 Modern Industrialization 冲突。测试时请用干净的实例。新光源、阴影和后处理使用指定版本的 Veil，不建议额外装另一份。着色器和计算绘制依赖显卡及驱动能力，当前配置未覆盖所有硬件。
 
+## Modern UI 兼容测试
+
+客户端可选装 Modern UI 和它的前置 Forge Config API Port。保留原版字体文件和 Veil ImGui，无需额外启动参数，服务端也无需为此安装 Modern UI。后室仅在 Veil 构建编辑器字体图集前跳过 `modernui:jetbrains-mono-medium`，Modern UI 仍会加载自己的字体。
+
+本机副本使用 Minecraft 1.21.1、Java 21、Fabric Loader 0.17.2 和 Fabric API 0.116.19+1.21.1。后室、GeckoLib、Simple Voice Chat 与上表一致，另装以下四个模组。
+
+| 模组 | 已验证版本 |
+| --- | --- |
+| Modern UI | 3.12.0.2 |
+| Forge Config API Port | 21.1.6 |
+| Entity Model Features | 3.0.7 |
+| Entity Texture Features | 7.0.6 |
+
+本组合已通过连续三次启动、中文聊天和物品提示、窗口与全屏切换、资源包切换、主菜单和游戏内资源重载、六个后室层级的调试传送、返回主世界及重新进档。单人验证包含手电、阴影和生存体力条。自然过层及真人联机需按 [多人测试流程](MULTIPLAYER_TEST.md) 另测。
+
+### 本机复测
+
+在 PCL 中选择隔离版本 `Annabackrooms-1.21.1-CompatTest`。可复用单人存档“Modern UI 兼容测试”（种子 441122）。原实例 `1.21.1-Fabric 0.17.2` 保留作故障对照。关闭副本并在工程根目录完成下文构建后，可用 PowerShell 更新同名发行包。
+
+```powershell
+$gameDir = 'D:\mc\哈比快车整合包\versions\列车对方测试\.minecraft\versions\Annabackrooms-1.21.1-CompatTest'
+$mods = Join-Path $gameDir 'mods'
+$release = @(Get-ChildItem -LiteralPath 'build/playtest/mods' -File -Filter 'spb-revamped-*.jar')
+$installed = @(Get-ChildItem -LiteralPath $mods -File -Filter 'spb-revamped-*.jar')
+if ($release.Count -ne 1 -or $installed.Count -ne 1 -or $release[0].Name -ne $installed[0].Name) {
+    throw '请先核对本体版本及数量，确保 mods 内只保留一份后室发行包。'
+}
+Copy-Item -LiteralPath $release[0].FullName -Destination $installed[0].FullName -Force
+```
+
+启动后在第 0 层按 F3+T 重载三次，每次等画面恢复。在副本的 `logs/latest.log` 中核对 Modern UI 注册 JetBrains Mono Medium、Veil 构建 `veil:jetbrains_mono` 和 `veil:remixicon`。若出现 `Unknown font type mono-medium` 或 `Font Atlas not built`，先核对已部署 JAR 和内嵌 Veil 版本。Modern UI 3.12.0.2 仍会报告忽略 `muii18ncompat/OFL.txt`，实测此提示不影响进档和重载。
+
 ## 玩法与配置
 
 在主世界生存状态下，身体和头部被沙子或沙砾持续掩埋约 40 tick 后，玩家单独进入后室。服务器保存主栏、快捷栏、护甲与副手，在后室期间使用独立的临时背包。成功逃出后恢复原物品，后室内物品不会带回主世界。管理命令 `/level` 直接传送，跳过入场备份与动画。

@@ -8,9 +8,13 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-/** 未安装可选音效模组时，避免 Mixin 解析不存在的配置类。 */
+/** 加载 Mixin 前只查模组 ID，避免在公共入口加载客户端类或缺失的可选依赖。 */
 public final class OptionalMixins implements IMixinConfigPlugin {
     @Override public boolean shouldApplyMixin(String target, String mixin) {
+        // 注入目标 Veil 是内嵌依赖，但只有安装 Modern UI 的客户端才需要过滤它的字体。
+        if (mixin.startsWith("annina.mixin.modernuicompat.")) {
+            return FabricLoader.getInstance().isModLoaded("modernui");
+        }
         return !mixin.startsWith("annina.mixin.soundphysicsremasteredcompat.")
                 || FabricLoader.getInstance().isModLoaded("sound_physics_remastered");
     }

@@ -1,5 +1,6 @@
 #include veil:light
 #include veil:deferred_utils
+#include spb-revamped:accurateuv
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
@@ -21,10 +22,8 @@ out vec2 TexCoord2;
 out vec4 LightmapColor;
 out vec3 normall;
 out vec2 WorldFacePos;
-out vec3 WorldPos;
+out vec2 FaceRay;
 out vec3 position;
-out float zoom;
-flat out int resolution;
 flat out int enableHeight;
 out float depth;
 
@@ -33,8 +32,6 @@ void main() {
     position = pos;
     gl_Position = vec4(pos, 1.0);
 
-    zoom = PbrParams.x;
-    resolution = int(PbrParams.y);
     enableHeight = int(PbrParams.z);
     depth = PbrParams.w;
 
@@ -44,8 +41,9 @@ void main() {
     LightmapColor = pow(texture(Sampler2, TexCoord2), vec4(1));
     normall = NormalMat * Normal;
 
-    vec3 worldNormal = abs(viewToWorldSpaceDirection(normall));
-    WorldPos = playerSpaceToWorldSpace(pos);
-
-    WorldFacePos = (Position.zx * worldNormal.y) + (Position.xy * worldNormal.z) + (vec2(-Position.z, -Position.y) * worldNormal.x);
+    // 光照仍用视图空间法线。纹理按世界坐标连续平铺，跨区块也不重置地毯的 1.25 格周期。
+    // 此处不能先取小数，否则同一三角形跨过纹理边界时会反向插值。
+    WorldFacePos = projectFaceUV(playerSpaceToWorldSpace(pos), Normal) / PbrParams.x;
+    // 高度映射使用相同的投射面，方向在片元阶段按三维距离归一化，保留原视差深度。
+    FaceRay = projectFaceUV(pos, Normal);
 }
