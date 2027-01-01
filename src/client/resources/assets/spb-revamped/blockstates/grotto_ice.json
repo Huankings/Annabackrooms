@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/grotto_ice"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/grotto_ice",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/grotto_ice",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/grotto_ice",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,80 @@
+Annabackrooms • Levels 3, 4 and 5
+==================================
+
+These new environments, ordinary Deathmoths, the Hound and the two varieties of
+Almond Water adapt the following English articles from The Backrooms Wiki.
+
+Level 3 — Electrical Station • Natedagreat563 • revision 20
+https://backrooms-wiki.wikidot.com/level-3
+
+Level 4 — Abandoned Office • u/M654zy • revision 110
+https://backrooms-wiki.wikidot.com/level-4
+
+Level 5 — Terror Hotel • Stretchsterz • revision 184
+https://backrooms-wiki.wikidot.com/level-5
+
+Entity 8 — Hound • Palico 22, rewritten by 1000dumplings • revision 56
+https://backrooms-wiki.wikidot.com/entity-8
+
+Entity 4 — Deathmoths • DrAkimoto • revision 6
+https://backrooms-wiki.wikidot.com/entity-4
+
+Object 1 — Almond Water • Natedagreat563 • revision 44
+https://backrooms-wiki.wikidot.com/object-1
+
+Source articles and their adaptations in the new setting, character designs,
+models, animations, textures and room compositions are credited under Creative
+Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Adaptation by the Annabackrooms project. The new artwork was made for the mod.
+The level layout, numbered exits, return door to Level 2, enemy encounters,
+supplies, cooldowns and effects have been adapted for cooperative play.
+No article photographs are included. The authors do not endorse this mod.
+See https://backrooms-wiki.wikidot.com/licensing-guide for source-site guidance.
+
+This notice concerns the new Wikidot-derived content. The existing code,
+artwork and bundled third-party dependencies retain their respective credits
+and license notices. See also LICENSE-spb-revamped and fabric.mod.json.
+
+Annabackrooms • Levels 6, 7 and 8
+==================================
+
+The following English articles from The Backrooms Wiki inform the new
+environments, encounters, and equipment.
+
+Level 6 — Lights Out • Bart0nius • revision 65
+https://backrooms-wiki.wikidot.com/level-6
+Level 7 — Thalassophobia • Bart0nius • revision 48
+https://backrooms-wiki.wikidot.com/level-7
+Level 8 — Cave Systems • C-Graph and kai4C • revision 77
+https://backrooms-wiki.wikidot.com/level-8
+Entity 24 — Death Rats • anonymous Fandom/Reddit user • revision 25
+https://backrooms-wiki.wikidot.com/entity-24
+Entity 31 — Camo Crawlers • Stretchsterz • revision 30
+https://backrooms-wiki.wikidot.com/entity-31
+Entity 35 — Light Guides • DrBobtail • revision 29
+https://backrooms-wiki.wikidot.com/entity-35
+Entity 75 — Wranglers • Stretchsterz • revision 41
+https://backrooms-wiki.wikidot.com/entity-75
+(TRIMMED) Entity 720 — Tiny • Bart0nius • revision 16
+https://backrooms-wiki.wikidot.com/trimmed:entity-720
+
+The current Level 7 article is the reference for the two marine territories.
+The separate Tiny page is archived and was used only as background. The
+shallow and deep hunters have original designs. The models show a male
+Wrangler segment and two stone-colored variants of the cave arachnid.
+
+Adaptation by the Annabackrooms project, with AI-assisted modeling. Changes
+include modular geometry, original surface materials, animated models, a
+shortened dive, acoustic navigation, accessible controls, local hazards and
+a marked return route. The adaptations of these articles, including the new
+art, textures, animations and environment designs, are shared under Creative
+Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+https://backrooms-wiki.wikidot.com/licensing-guide
+
+No article images or third-party recordings were copied. New environmental
+sound effects were synthesized for this project. Attribution does not imply
+endorsement. Existing code, assets and third-party libraries retain their
+original terms and credits.

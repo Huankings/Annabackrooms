@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block","ambientocclusion": false,"textures": {"particle": "spb-revamped:block/deep/tarp_color","0": "spb-revamped:block/deep/tarp_color"},"elements": [{"from": [0.0,0.0,8.48297],"to": [16.0,16.0,9.34863],"faces": {"north": {"uv": [8.0,1.06667,13.4807,8.65455],"texture": "#0"},"south": {"uv": [2.5193,1.06667,8.0,8.65455],"texture": "#0"}}}]}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/hush_notice"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/hush_notice",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/hush_notice",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/hush_notice",
+      "y": 270
+    }
+  }
+}

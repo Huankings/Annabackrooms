@@ -1,0 +1,1295 @@
+{
+  "surfaces": {
+    "kiln_bricks": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0.27
+    },
+    "clinker_bricks": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0.26
+    },
+    "station_concrete": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0
+    },
+    "station_tiles": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "office_carpet": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0
+    },
+    "office_tile": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "office_oak": {
+      "sound": "wood",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "office_vinyl": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 2,
+      "depth": 0
+    },
+    "office_panel": {
+      "sound": "wood",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "office_plaster": {
+      "sound": "stone"
+    },
+    "hotel_damask": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "hotel_runner": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0
+    },
+    "beverly_marble": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0
+    },
+    "hotel_oak": {
+      "sound": "wood",
+      "resolution": 256,
+      "zoom": 2,
+      "depth": 0
+    },
+    "hotel_walnut": {
+      "sound": "wood",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "hotel_cedar": {
+      "sound": "wood",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "hotel_floor": {
+      "sound": "wood",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0
+    },
+    "hotel_ceiling": {
+      "sound": "stone"
+    },
+    "boiler_masonry": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0.25
+    },
+    "boiler_quarry": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2,
+      "depth": 0
+    }
+  },
+  "fixtures": {
+    "control_panel": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 2,
+      "bounds": [
+        0.03,
+        0.0,
+        0.02,
+        15.97,
+        32.0,
+        9.83656
+      ]
+    },
+    "diesel_set": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 2,
+      "sound": "metal",
+      "bounds": [
+        1,
+        0,
+        2,
+        31,
+        24,
+        30
+      ]
+    },
+    "tar_pipe": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        5,
+        0,
+        5,
+        12,
+        48,
+        12
+      ]
+    },
+    "rusted_pipes": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        0.0,
+        0.0,
+        0.02,
+        16.0,
+        48.0,
+        9.02
+      ]
+    },
+    "pressure_valve": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        16.0,
+        48.0,
+        10.02
+      ]
+    },
+    "station_bars": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        0,
+        0,
+        6.5,
+        16,
+        48,
+        9.5
+      ]
+    },
+    "station_gate": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        0.42612,
+        0.0,
+        5.87776,
+        14.83522,
+        32.0,
+        9.83696
+      ]
+    },
+    "station_plaque": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        0.05,
+        5.0,
+        0.0,
+        15.95,
+        16.0,
+        0.7
+      ]
+    },
+    "voltage_notice": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        1.5,
+        4.0,
+        0.02,
+        14.5,
+        11.0,
+        0.72
+      ]
+    },
+    "generator_lift": {
+      "kind": "to_office",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 4,
+      "bounds": [
+        0.05,
+        0.0,
+        0.02,
+        31.95,
+        41.0,
+        5.52
+      ]
+    },
+    "hotel_lift": {
+      "kind": "to_hotel",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 4,
+      "bounds": [
+        0.05,
+        0.0,
+        0.02,
+        31.95,
+        41.0,
+        5.52
+      ]
+    },
+    "station_access": {
+      "kind": "to_station",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 5,
+      "bounds": [
+        0.02,
+        0.0,
+        0.02,
+        15.98,
+        32.0,
+        4.02
+      ]
+    },
+    "office_access": {
+      "kind": "to_office",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 5,
+      "bounds": [
+        0.02,
+        0.0,
+        0.02,
+        15.98,
+        32.0,
+        4.02
+      ]
+    },
+    "assembly_belt": {
+      "kind": "belt",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        0.0,
+        0.0,
+        0.02,
+        16.0,
+        15.0,
+        16.0
+      ]
+    },
+    "assembly_carton": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        2.0,
+        0.0,
+        2.5,
+        14.0,
+        10.0,
+        13.5
+      ]
+    },
+    "watchful_stone": {
+      "kind": "sanctum",
+      "width": 3,
+      "height": 3,
+      "depth": 1,
+      "sound": "stone",
+      "bounds": [
+        11,
+        0,
+        1,
+        37,
+        47,
+        15
+      ]
+    },
+    "station_strip": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        0.025,
+        11.5,
+        5.0,
+        15.975,
+        16.0,
+        11.0
+      ]
+    },
+    "sludge_drum": {
+      "kind": "decor",
+      "width": 2,
+      "height": 3,
+      "depth": 2,
+      "sound": "metal",
+      "bounds": [
+        2,
+        0,
+        2,
+        30,
+        44,
+        29
+      ]
+    },
+    "cable_tray": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        2.5,
+        14.2,
+        0.0,
+        13.5,
+        16.0,
+        16.0
+      ]
+    },
+    "exposed_wire": {
+      "kind": "cable",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 3,
+      "passable": true,
+      "bounds": [
+        4.48961,
+        0.0,
+        7.0,
+        12.26689,
+        16.0,
+        9.0
+      ]
+    },
+    "black_sludge": {
+      "kind": "sludge",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        0.05,
+        0.0,
+        0.0,
+        15.95,
+        0.52,
+        16.0
+      ]
+    },
+    "office_column": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "stone",
+      "bounds": [
+        2.5,
+        0.0,
+        2.5,
+        13.5,
+        48.0,
+        13.5
+      ]
+    },
+    "office_cooler": {
+      "kind": "cooler",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        2.9,
+        0.0,
+        0.02,
+        13.1,
+        27.0,
+        11.02
+      ]
+    },
+    "vending_machine": {
+      "kind": "vending",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 5,
+      "bounds": [
+        0.025,
+        0.0,
+        0.02,
+        15.975,
+        31.8,
+        15.02
+      ]
+    },
+    "water_fountain": {
+      "kind": "fountain",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        2.5,
+        5.0,
+        0.02,
+        13.5,
+        15.02661,
+        9.02
+      ]
+    },
+    "repair_door": {
+      "kind": "to_pipes",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 3,
+      "bounds": [
+        0.025,
+        0.0,
+        0.02,
+        15.975,
+        32.0,
+        3.52
+      ]
+    },
+    "office_lift": {
+      "kind": "to_station",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 4,
+      "bounds": [
+        0.05,
+        0.0,
+        0.02,
+        31.95,
+        41.0,
+        5.52
+      ]
+    },
+    "hotel_stairs": {
+      "kind": "to_hotel",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "wood",
+      "light": 3,
+      "bounds": [
+        0.1,
+        0.0,
+        0.02,
+        31.9,
+        39.0,
+        5.02
+      ]
+    },
+    "office_stairs": {
+      "kind": "to_office",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 3,
+      "bounds": [
+        0.0,
+        0.0,
+        0.02,
+        16.0,
+        39.5,
+        4.42
+      ]
+    },
+    "office_desk": {
+      "kind": "decor",
+      "width": 2,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0.5,
+        0.0,
+        0.02,
+        31.5,
+        13.5,
+        14.02
+      ]
+    },
+    "office_chair": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        1.75,
+        0.0,
+        2.18899,
+        14.25,
+        15.8,
+        13.81101
+      ]
+    },
+    "filing_cabinet": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        1.4,
+        0.0,
+        0.02,
+        14.6,
+        25.0,
+        14.82
+      ]
+    },
+    "blind_window": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "glass",
+      "bounds": [
+        0.0,
+        8.0,
+        0.02,
+        16.0,
+        46.0,
+        3.82
+      ]
+    },
+    "slatted_window": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "glass",
+      "bounds": [
+        0.0,
+        8.0,
+        0.02,
+        16.0,
+        46.0,
+        3.82713
+      ]
+    },
+    "occupied_window": {
+      "kind": "window",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "glass",
+      "light": 14,
+      "bounds": [
+        0.0,
+        8.0,
+        0.02,
+        16.0,
+        46.0,
+        3.82648
+      ]
+    },
+    "exit_notice": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 5,
+      "passable": true,
+      "bounds": [
+        1.0,
+        5.0,
+        0.02,
+        15.0,
+        11.0,
+        0.52
+      ]
+    },
+    "office_zone": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        2.0,
+        5.0,
+        0.02,
+        14.0,
+        11.0,
+        0.52
+      ]
+    },
+    "office_panel_light": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 15,
+      "passable": true,
+      "bounds": [
+        0.05,
+        14.5,
+        0.02,
+        15.95,
+        16.0,
+        15.92
+      ]
+    },
+    "louvre": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        1.0,
+        15.0,
+        1.0,
+        15.0,
+        16.0,
+        15.0
+      ]
+    },
+    "landing_steps": {
+      "kind": "stairs",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        16.0,
+        16.0,
+        16.0
+      ]
+    },
+    "landing_rail": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        6.8,
+        0.0,
+        0.0,
+        9.2,
+        15.0,
+        16.0
+      ]
+    },
+    "suite_617": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_918": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_419": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_112": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_77": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_55": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_61": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_19": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_23": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_302": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "suite_721": {
+      "kind": "suite",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0,
+        0,
+        5,
+        16,
+        32,
+        11
+      ]
+    },
+    "landscape": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "passable": true,
+      "bounds": [
+        0.1,
+        1.0,
+        0.02,
+        15.9,
+        14.25,
+        1.42
+      ]
+    },
+    "lake_painting": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "passable": true,
+      "bounds": [
+        0.1,
+        1.0,
+        0.02,
+        15.9,
+        14.25,
+        1.42
+      ]
+    },
+    "telephone_table": {
+      "kind": "phone",
+      "width": 2,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "light": 10,
+      "bounds": [
+        0,
+        0,
+        0,
+        32,
+        14,
+        14
+      ]
+    },
+    "leather_sofa": {
+      "kind": "decor",
+      "width": 2,
+      "height": 1,
+      "depth": 1,
+      "sound": "wool",
+      "bounds": [
+        0,
+        0,
+        0,
+        32,
+        10,
+        15
+      ]
+    },
+    "bedside_lamp": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "light": 12,
+      "bounds": [
+        0.2,
+        0,
+        0,
+        15.8,
+        12,
+        12
+      ]
+    },
+    "suite_bed": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 2,
+      "sound": "wool",
+      "bounds": [
+        0,
+        0,
+        0,
+        32,
+        11,
+        32
+      ],
+      "empty": [
+        6,
+        7
+      ]
+    },
+    "wardrobe": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0.5,
+        0.0,
+        0.02,
+        31.5,
+        32.0,
+        14.02
+      ]
+    },
+    "library": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 1,
+      "sound": "wood",
+      "bounds": [
+        0.05,
+        0.0,
+        0.02,
+        31.95,
+        32.0,
+        9.52
+      ]
+    },
+    "cage_lift": {
+      "kind": "to_station",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 5,
+      "bounds": [
+        0.03,
+        0.00092,
+        0.02,
+        31.97,
+        41.0,
+        5.52
+      ]
+    },
+    "mahjong": {
+      "kind": "mahjong",
+      "width": 2,
+      "height": 1,
+      "depth": 2,
+      "sound": "wood",
+      "bounds": [
+        4,
+        0,
+        4,
+        28,
+        12,
+        28
+      ]
+    },
+    "chandelier": {
+      "kind": "decor",
+      "width": 3,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 14,
+      "passable": true,
+      "bounds": [
+        0,
+        0,
+        0,
+        48,
+        16,
+        16
+      ]
+    },
+    "pendant_lamp": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 15,
+      "passable": true,
+      "bounds": [
+        2.5,
+        5.0,
+        2.5,
+        13.5,
+        16.0,
+        13.5
+      ]
+    },
+    "wall_sconce": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        4.35,
+        1.0,
+        0.02,
+        11.65,
+        13.8,
+        7.09134
+      ]
+    },
+    "beverly_plate": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        0.05,
+        5.0,
+        0.02,
+        15.95,
+        12.5,
+        0.54
+      ]
+    },
+    "boiler_plate": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        0.05,
+        5.0,
+        0.02,
+        15.95,
+        12.5,
+        0.54
+      ]
+    },
+    "hotel_moulding": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "passable": true,
+      "bounds": [
+        0.0,
+        12.6,
+        0.02,
+        16.0,
+        16.0,
+        4.22
+      ]
+    },
+    "wainscot": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "passable": true,
+      "bounds": [
+        0.0,
+        0.0,
+        0.02,
+        16.0,
+        16.0,
+        2.52
+      ]
+    },
+    "firebox": {
+      "kind": "furnace",
+      "width": 2,
+      "height": 3,
+      "depth": 2,
+      "sound": "metal",
+      "light": 11,
+      "bounds": [
+        0,
+        0,
+        1,
+        32,
+        43,
+        27
+      ]
+    },
+    "steam_valve": {
+      "kind": "steam",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "bounds": [
+        0,
+        0,
+        0,
+        32,
+        48,
+        11
+      ]
+    },
+    "hot_pipes": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        0.0,
+        6.0,
+        0.0,
+        16.0,
+        16.0,
+        16.0
+      ]
+    },
+    "boiler_grille": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "passable": true,
+      "bounds": [
+        0.0,
+        0.0,
+        0.02,
+        16.0,
+        1.2,
+        16.0
+      ]
+    },
+    "steam_lamp": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        3.0,
+        2.0,
+        3.0,
+        13.0,
+        16.0,
+        13.0
+      ]
+    },
+    "moth_nest": {
+      "kind": "nest",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wool",
+      "passable": true,
+      "bounds": [
+        0.84773,
+        0.20873,
+        0.0,
+        15.61927,
+        14.71227,
+        6.68
+      ]
+    }
+  }
+}

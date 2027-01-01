@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/landing_stair"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/landing_stair",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/landing_stair",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/landing_stair",
+      "y": 270
+    }
+  }
+}

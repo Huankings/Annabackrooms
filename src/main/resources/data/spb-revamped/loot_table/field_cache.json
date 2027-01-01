@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:almond_water"
+        }
+      ]
+    },
+    {
+      "rolls": 3,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:green_almond_water"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:canned_food"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:backshroom"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:almond_water"
+        }
+      ]
+    },
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:field_pack"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:respirator"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:cave_beacon"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spb-revamped:xenon_marble"
+        }
+      ]
+    }
+  ]
+}

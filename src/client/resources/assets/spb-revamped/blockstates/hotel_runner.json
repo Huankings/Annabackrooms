@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "spb-revamped:block/hotel_runner"
+    },
+    "axis=x": {
+      "model": "spb-revamped:block/hotel_runner",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "spb-revamped:block/hotel_runner"
+    }
+  }
+}

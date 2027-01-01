@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/wet_puddle"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/wet_puddle",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/wet_puddle",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/wet_puddle",
+      "y": 270
+    }
+  }
+}

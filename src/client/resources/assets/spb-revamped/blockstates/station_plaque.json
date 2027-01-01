@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/interiors/station_plaque"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/interiors/station_plaque",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/interiors/station_plaque",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/interiors/station_plaque",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=south,part=0": {
+      "model": "spb-revamped:block/interiors/hotel_lift"
+    },
+    "facing=west,part=0": {
+      "model": "spb-revamped:block/interiors/hotel_lift",
+      "y": 90
+    },
+    "facing=north,part=0": {
+      "model": "spb-revamped:block/interiors/hotel_lift",
+      "y": 180
+    },
+    "facing=east,part=0": {
+      "model": "spb-revamped:block/interiors/hotel_lift",
+      "y": 270
+    },
+    "facing=south,part=1": {
+      "model": "spb-revamped:block/interiors/hotel_lift_1"
+    },
+    "facing=west,part=1": {
+      "model": "spb-revamped:block/interiors/hotel_lift_1",
+      "y": 90
+    },
+    "facing=north,part=1": {
+      "model": "spb-revamped:block/interiors/hotel_lift_1",
+      "y": 180
+    },
+    "facing=east,part=1": {
+      "model": "spb-revamped:block/interiors/hotel_lift_1",
+      "y": 270
+    },
+    "facing=south,part=2": {
+      "model": "spb-revamped:block/interiors/hotel_lift_2"
+    },
+    "facing=west,part=2": {
+      "model": "spb-revamped:block/interiors/hotel_lift_2",
+      "y": 90
+    },
+    "facing=north,part=2": {
+      "model": "spb-revamped:block/interiors/hotel_lift_2",
+      "y": 180
+    },
+    "facing=east,part=2": {
+      "model": "spb-revamped:block/interiors/hotel_lift_2",
+      "y": 270
+    },
+    "facing=south,part=3": {
+      "model": "spb-revamped:block/interiors/hotel_lift_3"
+    },
+    "facing=west,part=3": {
+      "model": "spb-revamped:block/interiors/hotel_lift_3",
+      "y": 90
+    },
+    "facing=north,part=3": {
+      "model": "spb-revamped:block/interiors/hotel_lift_3",
+      "y": 180
+    },
+    "facing=east,part=3": {
+      "model": "spb-revamped:block/interiors/hotel_lift_3",
+      "y": 270
+    },
+    "facing=south,part=4": {
+      "model": "spb-revamped:block/interiors/hotel_lift_4"
+    },
+    "facing=west,part=4": {
+      "model": "spb-revamped:block/interiors/hotel_lift_4",
+      "y": 90
+    },
+    "facing=north,part=4": {
+      "model": "spb-revamped:block/interiors/hotel_lift_4",
+      "y": 180
+    },
+    "facing=east,part=4": {
+      "model": "spb-revamped:block/interiors/hotel_lift_4",
+      "y": 270
+    },
+    "facing=south,part=5": {
+      "model": "spb-revamped:block/interiors/hotel_lift_5"
+    },
+    "facing=west,part=5": {
+      "model": "spb-revamped:block/interiors/hotel_lift_5",
+      "y": 90
+    },
+    "facing=north,part=5": {
+      "model": "spb-revamped:block/interiors/hotel_lift_5",
+      "y": 180
+    },
+    "facing=east,part=5": {
+      "model": "spb-revamped:block/interiors/hotel_lift_5",
+      "y": 270
+    }
+  }
+}

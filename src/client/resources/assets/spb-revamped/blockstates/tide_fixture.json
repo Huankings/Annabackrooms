@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/tide_fixture"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/tide_fixture",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/tide_fixture",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/tide_fixture",
+      "y": 270
+    }
+  }
+}

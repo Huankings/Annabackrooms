@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/dive_map"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/dive_map",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/dive_map",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/dive_map",
+      "y": 270
+    }
+  }
+}

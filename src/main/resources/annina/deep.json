@@ -1,0 +1,2108 @@
+{
+  "surfaces": {
+    "deep_bacterial_mat": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_black_soil": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_blood_moss": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_bluewater": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_calcified": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_dry_sand": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_fibre_case": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_hush_cast": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_hush_damp": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_hush_lintel": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_hush_matte": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_hush_steel": {
+      "sound": "metal",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_hush_step": {
+      "sound": "metal",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_hush_tactile": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_jade_moss": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_karst_bed": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_carbon": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_chert": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 2.5,
+      "depth": 0.26
+    },
+    "deep_karst_cold": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_drip": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_loose": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 2.5,
+      "depth": 0.26
+    },
+    "deep_karst_mud": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_ochre": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_pond": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_slate": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_karst_spire": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_lane_bloom": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_lane_cap": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_lane_river": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_marsh": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_muriatic": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_oak_wainscot": {
+      "sound": "wood",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_ocean_jag": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0.26
+    },
+    "deep_ocean_oxide": {
+      "sound": "metal",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_ocean_shelf": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_ocean_silt": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_ocean_tar": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_ocean_vein": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0.26
+    },
+    "deep_omega_wall": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_pale_web": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_palmcrease": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 1.5,
+      "depth": 0.26
+    },
+    "deep_palmstone": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_paper_stains": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_reef_bone": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_shelf_blue": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_shelf_green": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_shelf_lilac": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_shelf_red": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_soaked_boards": {
+      "sound": "wood",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_soil": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_submerged_pile": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_sulfur_dust": {
+      "sound": "stone",
+      "resolution": 256,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_sulfur_shelf": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 2.5,
+      "depth": 0
+    },
+    "deep_sunken_pile": {
+      "sound": "wool",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0
+    },
+    "deep_survey_cloth": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_tar_scale": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_tarp": {
+      "sound": "wool",
+      "resolution": 256,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_tide_ceiling": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_tideline": {
+      "sound": "stone",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    },
+    "deep_velvet_bark": {
+      "sound": "wood",
+      "resolution": 512,
+      "zoom": 1.5,
+      "depth": 0.26
+    },
+    "deep_verdigris": {
+      "sound": "metal",
+      "resolution": 512,
+      "zoom": 1,
+      "depth": 0
+    }
+  },
+  "fixtures": {
+    "hush_stair": {
+      "kind": "stairs",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        16.0,
+        16.0,
+        16.0
+      ]
+    },
+    "landing_stair": {
+      "kind": "stairs",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        16.0,
+        16.0,
+        16.0
+      ]
+    },
+    "chert_stair": {
+      "kind": "stairs",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        16.0,
+        16.0,
+        16.0
+      ]
+    },
+    "omega_06": {
+      "kind": "to_dark",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 4,
+      "passable": false,
+      "bounds": [
+        3,
+        0,
+        0,
+        29,
+        45,
+        4
+      ]
+    },
+    "boiler_vi": {
+      "kind": "to_dark",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 4,
+      "passable": false,
+      "bounds": [
+        3,
+        0,
+        0,
+        29,
+        45,
+        4
+      ]
+    },
+    "pipe_v": {
+      "kind": "to_hotel",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        3,
+        0,
+        0,
+        29,
+        45,
+        4
+      ]
+    },
+    "wave_07": {
+      "kind": "to_sea",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        3,
+        0,
+        0,
+        29,
+        45,
+        4
+      ]
+    },
+    "useless_switch": {
+      "kind": "switch_plate",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.0,
+        2.0,
+        0.5,
+        4.0,
+        31.0,
+        15.5
+      ]
+    },
+    "groove_marks": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        15.25,
+        8.0,
+        6.0,
+        16.0,
+        11.5,
+        10.0
+      ]
+    },
+    "return_pipe": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.0,
+        9.0,
+        0.0,
+        16.0,
+        13.0,
+        3.1
+      ]
+    },
+    "hush_notice": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.5,
+        4.0,
+        0.0,
+        15.5,
+        11.5,
+        1.2
+      ]
+    },
+    "wet_shelf": {
+      "kind": "decor",
+      "width": 4,
+      "height": 3,
+      "depth": 1,
+      "sound": "wood",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        1.0,
+        0.0,
+        1.0,
+        63.0,
+        46.0,
+        15.0
+      ]
+    },
+    "coffee_books": {
+      "kind": "decor",
+      "width": 3,
+      "height": 1,
+      "depth": 2,
+      "sound": "wood",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        4.0,
+        0.0,
+        3.5,
+        44.0,
+        15.9,
+        28.5
+      ]
+    },
+    "reading_chair": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 2,
+      "sound": "wool",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        3.5,
+        0.0,
+        4.0,
+        28.5,
+        28.0,
+        28.0
+      ],
+      "empty": [
+        6,
+        7
+      ]
+    },
+    "standing_fan": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        6,
+        0,
+        2,
+        26,
+        31,
+        14
+      ],
+      "empty": [
+        3
+      ]
+    },
+    "diving_station": {
+      "kind": "diving_kit",
+      "width": 2,
+      "height": 3,
+      "depth": 2,
+      "sound": "metal",
+      "light": 6,
+      "passable": false,
+      "bounds": [
+        3.0,
+        0.0,
+        3.5,
+        29.0,
+        40.0,
+        28.5
+      ],
+      "empty": [
+        7,
+        10,
+        11
+      ]
+    },
+    "tide_fixture": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 15,
+      "passable": true,
+      "bounds": [
+        0.5,
+        14.0,
+        1.0,
+        15.5,
+        16.0,
+        15.0
+      ]
+    },
+    "wet_warning": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 6,
+      "passable": true,
+      "bounds": [
+        0.5,
+        4.0,
+        0.0,
+        15.5,
+        11.5,
+        1.2
+      ]
+    },
+    "dive_map": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 6,
+      "passable": true,
+      "bounds": [
+        0.5,
+        4.0,
+        0.0,
+        15.5,
+        11.5,
+        1.2
+      ]
+    },
+    "wet_leaf": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 2,
+      "sound": "wood",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.0,
+        0.0,
+        3.5,
+        4.0,
+        39.0,
+        28.5
+      ]
+    },
+    "wet_return": {
+      "kind": "to_dark",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "wood",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        2.5,
+        0.0,
+        0.0,
+        29.5,
+        41.0,
+        3.0
+      ]
+    },
+    "escape_rope": {
+      "kind": "climb",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.75,
+        0.0,
+        0.1,
+        15.25,
+        16.0,
+        1.9
+      ]
+    },
+    "descent_line": {
+      "kind": "line",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 6,
+      "passable": true,
+      "bounds": [
+        6.9,
+        0.0,
+        6.9,
+        9.1,
+        16.0,
+        9.1
+      ]
+    },
+    "benthic_arch": {
+      "kind": "to_cave",
+      "width": 2,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 10,
+      "passable": false,
+      "bounds": [
+        1.0,
+        0.0,
+        6.0,
+        31.0,
+        31.0,
+        10.0
+      ],
+      "empty": [
+        1
+      ]
+    },
+    "jaw_remnant": {
+      "kind": "drowned",
+      "width": 3,
+      "height": 2,
+      "depth": 2,
+      "sound": "stone",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.5,
+        0.0,
+        0.5,
+        47.5,
+        31.0,
+        31.5
+      ]
+    },
+    "bent_ribs": {
+      "kind": "drowned",
+      "width": 2,
+      "height": 3,
+      "depth": 2,
+      "sound": "stone",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        1.0,
+        0.0,
+        1.0,
+        31.0,
+        46.0,
+        31.0
+      ],
+      "empty": [
+        10
+      ]
+    },
+    "flipper_bones": {
+      "kind": "drowned",
+      "width": 3,
+      "height": 1,
+      "depth": 2,
+      "sound": "stone",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        5.0,
+        47.5,
+        5.0,
+        27.0
+      ]
+    },
+    "fort_wreck": {
+      "kind": "decor",
+      "width": 4,
+      "height": 3,
+      "depth": 4,
+      "sound": "wood",
+      "light": 7,
+      "passable": false,
+      "bounds": [
+        5,
+        0,
+        6,
+        58,
+        39,
+        59
+      ],
+      "empty": [
+        5,
+        21,
+        28,
+        29,
+        30,
+        31,
+        44,
+        45,
+        46,
+        47
+      ]
+    },
+    "ring_cap": {
+      "kind": "drowned",
+      "width": 2,
+      "height": 1,
+      "depth": 2,
+      "sound": "wood",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        5.5,
+        0.0,
+        1.5,
+        26.5,
+        3.0,
+        30.5
+      ]
+    },
+    "vent_bubbles": {
+      "kind": "vent_bubble",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 3,
+      "passable": true,
+      "bounds": [
+        1.5,
+        0.0,
+        1.0,
+        14.5,
+        15.0,
+        15.0
+      ]
+    },
+    "ninth_way": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 6,
+      "passable": true,
+      "bounds": [
+        5.0,
+        0.0,
+        6.0,
+        27.0,
+        31.5,
+        10.0
+      ],
+      "empty": [
+        1
+      ]
+    },
+    "web_notice": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 3,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        6.0,
+        15.5,
+        30.0,
+        10.0
+      ]
+    },
+    "hive_limit": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 4,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        6.0,
+        15.5,
+        30.0,
+        10.0
+      ]
+    },
+    "moth_notice": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 5,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        6.0,
+        15.5,
+        30.0,
+        10.0
+      ]
+    },
+    "mask_notice": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 6,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        6.0,
+        15.5,
+        30.0,
+        10.0
+      ]
+    },
+    "duct_arrow": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 7,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        6.0,
+        15.5,
+        30.0,
+        10.0
+      ]
+    },
+    "cave_detour": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 3,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        6.0,
+        15.5,
+        30.0,
+        10.0
+      ]
+    },
+    "cave_spikes": {
+      "kind": "spikes",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        3.0,
+        0.0,
+        3.0,
+        13.0,
+        14.0,
+        13.0
+      ]
+    },
+    "stalactite": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        3.5,
+        1.0,
+        3.0,
+        12.5,
+        16.0,
+        13.0
+      ]
+    },
+    "lantern_threads": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 10,
+      "passable": true,
+      "bounds": [
+        2.5,
+        0.0,
+        3.0,
+        13.5,
+        16.0,
+        13.0
+      ]
+    },
+    "river_flower": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 9,
+      "passable": true,
+      "bounds": [
+        3.0,
+        0.0,
+        3.0,
+        13.0,
+        13.0,
+        13.0
+      ]
+    },
+    "xenon_cluster": {
+      "kind": "xenon_vein",
+      "width": 1,
+      "height": 1,
+      "depth": 2,
+      "sound": "metal",
+      "light": 10,
+      "passable": true,
+      "bounds": [
+        2.0,
+        0.0,
+        3.0,
+        14.0,
+        4.0,
+        29.0
+      ]
+    },
+    "blind_fry": {
+      "kind": "drowned",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        1.5,
+        6.0,
+        3.0,
+        14.5,
+        8.6,
+        13.0
+      ]
+    },
+    "fungus_red": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "wood",
+      "light": 5,
+      "passable": false,
+      "bounds": [
+        12,
+        0,
+        12,
+        20,
+        62,
+        20
+      ],
+      "empty": [
+        8,
+        9,
+        11,
+        17
+      ]
+    },
+    "fungus_lilac": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "wood",
+      "light": 5,
+      "passable": false,
+      "bounds": [
+        12,
+        0,
+        12,
+        20,
+        62,
+        20
+      ],
+      "empty": [
+        2,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14
+      ]
+    },
+    "fungus_green": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "wood",
+      "light": 5,
+      "passable": false,
+      "bounds": [
+        12,
+        0,
+        12,
+        20,
+        62,
+        20
+      ],
+      "empty": [
+        1,
+        2,
+        5,
+        6,
+        8,
+        9,
+        10
+      ]
+    },
+    "fungus_blue": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "wood",
+      "light": 5,
+      "passable": false,
+      "bounds": [
+        12,
+        0,
+        12,
+        20,
+        62,
+        20
+      ],
+      "empty": [
+        4,
+        6,
+        8,
+        10,
+        11
+      ]
+    },
+    "fungal_shrine": {
+      "kind": "decor",
+      "width": 4,
+      "height": 5,
+      "depth": 4,
+      "sound": "stone",
+      "light": 7,
+      "passable": false,
+      "bounds": [
+        4,
+        0,
+        4,
+        60,
+        18,
+        60
+      ],
+      "empty": [
+        28,
+        29,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        39,
+        40,
+        43,
+        44,
+        45,
+        46,
+        47,
+        60,
+        61,
+        62,
+        63,
+        64,
+        67,
+        68,
+        71,
+        72,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    "jungle_fern": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wool",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.5,
+        0.0,
+        0.5,
+        15.5,
+        14.0,
+        15.5
+      ]
+    },
+    "brass_duct": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        16.0,
+        16.0,
+        16.0
+      ]
+    },
+    "return_duct": {
+      "kind": "to_pipes",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 10,
+      "passable": false,
+      "bounds": [
+        0.0,
+        0.0,
+        0.5,
+        32.0,
+        45.0,
+        15.5
+      ]
+    },
+    "shaft_rungs": {
+      "kind": "climb",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        1.5,
+        0.0,
+        0.1,
+        14.5,
+        16.0,
+        2.6
+      ]
+    },
+    "survey_tent": {
+      "kind": "decor",
+      "width": 4,
+      "height": 3,
+      "depth": 4,
+      "sound": "wool",
+      "light": 5,
+      "passable": false,
+      "bounds": [
+        1,
+        0,
+        1,
+        61,
+        32,
+        60
+      ],
+      "empty": [
+        21,
+        22,
+        25,
+        36,
+        39,
+        40,
+        43,
+        44,
+        45,
+        47
+      ]
+    },
+    "survey_canopy": {
+      "kind": "decor",
+      "width": 4,
+      "height": 3,
+      "depth": 4,
+      "sound": "wool",
+      "light": 4,
+      "passable": false,
+      "bounds": [
+        1,
+        0,
+        1,
+        61,
+        32,
+        60
+      ],
+      "empty": [
+        21,
+        22,
+        26,
+        36,
+        39,
+        40,
+        43,
+        44,
+        46,
+        47
+      ]
+    },
+    "hollow_nest": {
+      "kind": "radio",
+      "width": 4,
+      "height": 3,
+      "depth": 2,
+      "sound": "metal",
+      "light": 9,
+      "passable": false,
+      "bounds": [
+        3,
+        0,
+        2,
+        61,
+        32,
+        30
+      ],
+      "empty": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "bivouac": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": false,
+      "bounds": [
+        0.5,
+        0.0,
+        0.5,
+        15.5,
+        12.0,
+        15.5
+      ]
+    },
+    "gear_supply": {
+      "kind": "camp_kit",
+      "width": 3,
+      "height": 1,
+      "depth": 1,
+      "sound": "wool",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        2.5,
+        0.0,
+        1.5,
+        45.5,
+        14.0,
+        14.5
+      ]
+    },
+    "silk_cases": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wool",
+      "light": 4,
+      "passable": true,
+      "bounds": [
+        1.5,
+        1.0,
+        1.0,
+        14.5,
+        32.0,
+        15.0
+      ]
+    },
+    "web_lattice": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wool",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.0,
+        0.0,
+        6.5,
+        16.0,
+        16.0,
+        9.5
+      ]
+    },
+    "swarm_eggs": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wool",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        2.5,
+        0.0,
+        3.5,
+        13.5,
+        12.0,
+        12.5
+      ]
+    },
+    "warning_meter": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 7,
+      "passable": false,
+      "bounds": [
+        3.0,
+        0.0,
+        5.0,
+        13.0,
+        13.0,
+        11.0
+      ]
+    },
+    "bridge_rail": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        6.0,
+        0.0,
+        0.0,
+        10.0,
+        15.0,
+        16.0
+      ]
+    },
+    "stone_hand_1": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        64,
+        23
+      ],
+      "empty": [
+        9,
+        11,
+        15
+      ]
+    },
+    "stone_hand_2": {
+      "kind": "decor",
+      "width": 2,
+      "height": 6,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        80,
+        23
+      ],
+      "empty": [
+        4,
+        6,
+        7,
+        8,
+        12,
+        14,
+        15
+      ]
+    },
+    "stone_hand_3": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        64,
+        23
+      ],
+      "empty": [
+        4,
+        7,
+        8,
+        12,
+        14,
+        15
+      ]
+    },
+    "stone_hand_4": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        64,
+        23
+      ],
+      "empty": [
+        10,
+        11,
+        14
+      ]
+    },
+    "stone_hand_5": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        64,
+        23
+      ],
+      "empty": [
+        6,
+        7,
+        11,
+        13,
+        15
+      ]
+    },
+    "stone_hand_6": {
+      "kind": "decor",
+      "width": 2,
+      "height": 7,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        96,
+        23
+      ],
+      "empty": [
+        4,
+        8,
+        9,
+        12,
+        13,
+        16,
+        17,
+        18,
+        22
+      ]
+    },
+    "stone_hand_7": {
+      "kind": "decor",
+      "width": 2,
+      "height": 4,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        48,
+        23
+      ],
+      "empty": [
+        5,
+        9,
+        11
+      ]
+    },
+    "stone_hand_8": {
+      "kind": "decor",
+      "width": 2,
+      "height": 5,
+      "depth": 2,
+      "sound": "stone",
+      "light": 3,
+      "passable": false,
+      "bounds": [
+        9,
+        0,
+        9,
+        23,
+        64,
+        23
+      ],
+      "empty": [
+        7,
+        8,
+        11
+      ]
+    },
+    "aurora_fold": {
+      "kind": "decor",
+      "width": 3,
+      "height": 2,
+      "depth": 1,
+      "sound": "metal",
+      "light": 11,
+      "passable": true,
+      "bounds": [
+        0.0,
+        0.0,
+        1.5,
+        48.0,
+        31.0,
+        14.5
+      ],
+      "empty": [
+        3
+      ]
+    },
+    "marker_lamp": {
+      "kind": "marker",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        4.0,
+        0.0,
+        5.0,
+        12.0,
+        11.0,
+        11.0
+      ]
+    },
+    "grotto_blue": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        1.5,
+        0.0,
+        2.5,
+        14.5,
+        7.0,
+        13.5
+      ]
+    },
+    "grotto_jade": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        1.5,
+        0.0,
+        2.5,
+        14.5,
+        7.0,
+        13.5
+      ]
+    },
+    "grotto_lilac": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        1.5,
+        0.0,
+        2.5,
+        14.5,
+        7.0,
+        13.5
+      ]
+    },
+    "grotto_red": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        1.5,
+        0.0,
+        2.5,
+        14.5,
+        7.0,
+        13.5
+      ]
+    },
+    "grotto_orange": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        4.0,
+        0.0,
+        4.0,
+        12.0,
+        14.0,
+        12.0
+      ]
+    },
+    "grotto_ice": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        1.5,
+        0.0,
+        2.5,
+        14.5,
+        7.0,
+        13.5
+      ]
+    },
+    "grotto_amber": {
+      "kind": "lamp",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 13,
+      "passable": true,
+      "bounds": [
+        4.0,
+        0.0,
+        4.0,
+        12.0,
+        14.0,
+        12.0
+      ]
+    },
+    "calcite_spear": {
+      "kind": "decor",
+      "width": 1,
+      "height": 3,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.5,
+        0.0,
+        1.0,
+        15.5,
+        43.0,
+        15.0
+      ]
+    },
+    "ceiling_drops": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        2.5,
+        1.0,
+        2.5,
+        13.5,
+        32.0,
+        13.5
+      ]
+    },
+    "shoal_stone": {
+      "kind": "drowned",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        0.25,
+        0.0,
+        0.25,
+        15.75,
+        16.0,
+        15.75
+      ]
+    },
+    "seabed_line": {
+      "kind": "line",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "metal",
+      "light": 7,
+      "passable": true,
+      "bounds": [
+        7.0,
+        0.0,
+        0.0,
+        9.0,
+        1.5,
+        16.0
+      ]
+    },
+    "bench_wood": {
+      "kind": "decor",
+      "width": 2,
+      "height": 1,
+      "depth": 1,
+      "sound": "wood",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        2.0,
+        0.0,
+        4.0,
+        30.0,
+        8.0,
+        12.0
+      ]
+    },
+    "loose_stones": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        1.0,
+        0.0,
+        1.5,
+        15.0,
+        2.6,
+        14.5
+      ]
+    },
+    "hive_barricade": {
+      "kind": "decor",
+      "width": 4,
+      "height": 3,
+      "depth": 1,
+      "sound": "wood",
+      "light": 4,
+      "passable": false,
+      "bounds": [
+        2,
+        0,
+        6,
+        62,
+        31,
+        10
+      ],
+      "empty": [
+        9,
+        10
+      ]
+    },
+    "hanging_cocoons": {
+      "kind": "decor",
+      "width": 1,
+      "height": 2,
+      "depth": 1,
+      "sound": "wool",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        1.5,
+        1.0,
+        2.0,
+        14.5,
+        32.0,
+        14.0
+      ]
+    },
+    "web_curtain": {
+      "kind": "decor",
+      "width": 2,
+      "height": 2,
+      "depth": 1,
+      "sound": "wool",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        1.0,
+        0.0,
+        5.0,
+        31.0,
+        31.0,
+        11.0
+      ]
+    },
+    "floating_shard": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "stone",
+      "light": 0,
+      "passable": false,
+      "bounds": [
+        1.5,
+        0.0,
+        2.0,
+        14.5,
+        13.0,
+        14.0
+      ]
+    },
+    "wet_puddle": {
+      "kind": "decor",
+      "width": 1,
+      "height": 1,
+      "depth": 1,
+      "sound": "wool",
+      "light": 0,
+      "passable": true,
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        16.0,
+        0.33,
+        16.0
+      ]
+    },
+    "tilted_surface": {
+      "kind": "decor",
+      "width": 2,
+      "height": 3,
+      "depth": 1,
+      "sound": "metal",
+      "light": 6,
+      "passable": false,
+      "bounds": [
+        0.0,
+        0.0,
+        14.7,
+        32.0,
+        48.0,
+        15.9
+      ]
+    }
+  }
+}

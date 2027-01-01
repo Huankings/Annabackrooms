@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/interiors/beverly_plate"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/interiors/beverly_plate",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/interiors/beverly_plate",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/interiors/beverly_plate",
+      "y": 270
+    }
+  }
+}

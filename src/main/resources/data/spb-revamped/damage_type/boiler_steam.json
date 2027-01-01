@@ -1,0 +1,6 @@
+{
+  "exhaustion": 0.05,
+  "message_id": "spb.boiler_steam",
+  "scaling": "never",
+  "effects": "burning"
+}

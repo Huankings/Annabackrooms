@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/shoal_stone"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/shoal_stone",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/shoal_stone",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/shoal_stone",
+      "y": 270
+    }
+  }
+}

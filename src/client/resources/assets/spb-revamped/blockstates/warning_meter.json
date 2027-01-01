@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/deep/warning_meter"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/deep/warning_meter",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/deep/warning_meter",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/deep/warning_meter",
+      "y": 270
+    }
+  }
+}

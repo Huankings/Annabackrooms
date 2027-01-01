@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "spb-revamped:block/interiors/water_fountain"
+    },
+    "facing=west": {
+      "model": "spb-revamped:block/interiors/water_fountain",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spb-revamped:block/interiors/water_fountain",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spb-revamped:block/interiors/water_fountain",
+      "y": 270
+    }
+  }
+}

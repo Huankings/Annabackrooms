@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=south,part=0": {
+      "model": "spb-revamped:block/interiors/pressure_valve"
+    },
+    "facing=west,part=0": {
+      "model": "spb-revamped:block/interiors/pressure_valve",
+      "y": 90
+    },
+    "facing=north,part=0": {
+      "model": "spb-revamped:block/interiors/pressure_valve",
+      "y": 180
+    },
+    "facing=east,part=0": {
+      "model": "spb-revamped:block/interiors/pressure_valve",
+      "y": 270
+    },
+    "facing=south,part=1": {
+      "model": "spb-revamped:block/interiors/pressure_valve_1"
+    },
+    "facing=west,part=1": {
+      "model": "spb-revamped:block/interiors/pressure_valve_1",
+      "y": 90
+    },
+    "facing=north,part=1": {
+      "model": "spb-revamped:block/interiors/pressure_valve_1",
+      "y": 180
+    },
+    "facing=east,part=1": {
+      "model": "spb-revamped:block/interiors/pressure_valve_1",
+      "y": 270
+    },
+    "facing=south,part=2": {
+      "model": "spb-revamped:block/interiors/pressure_valve_2"
+    },
+    "facing=west,part=2": {
+      "model": "spb-revamped:block/interiors/pressure_valve_2",
+      "y": 90
+    },
+    "facing=north,part=2": {
+      "model": "spb-revamped:block/interiors/pressure_valve_2",
+      "y": 180
+    },
+    "facing=east,part=2": {
+      "model": "spb-revamped:block/interiors/pressure_valve_2",
+      "y": 270
+    }
+  }
+}
