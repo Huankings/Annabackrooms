@@ -7,8 +7,8 @@ import annina.init.*;
 import annina.mixininterfaces.ServerPlayNetworkSprint;
 import annina.sounds.voicechat.BackroomsVoicechatPlugin;
 import annina.world.levels.BackroomsLevel;
-import annina.world.levels.custom.Level2BackroomsLevel;
-import annina.world.levels.custom.Level324Backroomslevel;
+import annina.world.levels.BranchRoutes;
+import annina.world.levels.custom.InteriorLevel;
 import org.ladysnake.cca.api.v3.component.ComponentProvider;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 import org.ladysnake.cca.api.v3.component.tick.ClientTickingComponent;
@@ -49,6 +49,9 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
     private int serverGlitchTicks;
     private final Random random = new Random();
 
+    public final InteriorExposure exposure = new InteriorExposure();
+    public final DeepExploration exploration = new DeepExploration();
+    private boolean poolDive;
     private int smilerSpawnDelay = 80;
 
     private int stamina;
@@ -144,10 +147,28 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
             serverPlayer.currentScreenHandler.sendContentUpdates();
         }
         savedInventory = null;
+        exploration.newExpedition();
         return true;
     }
 
+    /** 自然出口与主动按门复用相同的快照分发。调试命令保留只移动执行人的路径。 */
+    public void beginTransitions(List<BackroomsLevel.LevelTransition> group) {
+        if (player.getWorld().isClient) return;
+        for (var transition : group) {
+            PlayerComponent member = transition.teleport().playerComponent();
+            if (member.player.isAlive() && member.player.getWorld() == player.getWorld() && member.currentTransition == null) {
+                member.currentTransition = transition;
+                member.teleportingTimer = transition.duration();
+                member.poolDive = transition.teleport().to() == BackroomsLevels.POOLROOMS_BACKROOMS_LEVEL;
+                member.sync();
+            }
+        }
+    }
+
     public void cancelTransition() {
+        exposure.reset();
+        exploration.reset();
+        poolDive = false;
         if (currentTransition != null) currentTransition.cancel().cancel(currentTransition.teleport(), teleportingTimer);
         currentTransition = null;
         isTeleporting = false;
@@ -215,8 +236,8 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
     }
 
     public boolean isTeleportingToPoolrooms() {
-        BackroomsLevel level = BackroomsLevels.getLevel(this.player.getWorld()).orElse(BackroomsLevels.OVERWORLD_REPRESENTING_BACKROOMS_LEVEL);
-        return (level instanceof Level2BackroomsLevel || level instanceof Level324Backroomslevel) && this.teleportingTimer > 0;
+        // 第 2 层现在也有非坠落出口，仅同步目标是否为池室，不向客户端发送整个传送任务。
+        return poolDive && teleportingTimer > 0;
     }
 
     public boolean shouldNoClip() {
@@ -329,6 +350,8 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
         this.isBeingReleased = tag.getBoolean("isBeingReleased");
         this.shouldBeMuted = tag.getBoolean("shouldBeMuted");
         teleportingTimer = tag.getInt("teleportingTimer");
+        poolDive = tag.getBoolean("poolDive");
+        exploration.readDisplay(tag);
     }
 
     @Override
@@ -341,6 +364,7 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
         shouldDoStatic = false;
         savedInventory = tag.contains("savedInventory", NbtElement.LIST_TYPE)
                 ? tag.getList("savedInventory", NbtElement.COMPOUND_TYPE).copy() : null;
+        exploration.readPersistent(tag);
         savedSelectedSlot = Math.clamp(tag.getInt("savedSelectedSlot"), 0, 8);
         prevGameMode = tag.contains("prevGameMode") ? GameMode.byId(tag.getInt("prevGameMode")) : null;
         cancelTransition();
@@ -349,6 +373,7 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
     @Override
     public void writeToNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registries) {
         writeState(tag);
+        exploration.writePersistent(tag);
         if (savedInventory != null) {
             tag.put("savedInventory", savedInventory.copy());
             tag.putInt("savedSelectedSlot", savedSelectedSlot);
@@ -378,6 +403,8 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
         tag.putBoolean("isBeingReleased", this.isBeingReleased);
         tag.putBoolean("shouldBeMuted", this.shouldBeMuted);
         tag.putInt("teleportingTimer", teleportingTimer);
+        tag.putBoolean("poolDive", poolDive);
+        exploration.writeDisplay(tag);
     }
 
     public void sync() {
@@ -421,14 +448,10 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
 
             // 触发条件由一个玩家满足，倒计时和回调由所有同层玩家各自持有。
             if (currentTransition == null && player.isAlive() && !hasBeenCaptured) {
-                for (BackroomsLevel.LevelTransition transition : level.checkForTransition(this, player.getWorld())) {
-                    PlayerComponent member = transition.teleport().playerComponent();
-                    if (member.player.isAlive() && member.player.getWorld() == player.getWorld() && member.currentTransition == null) {
-                        member.currentTransition = transition;
-                        member.teleportingTimer = transition.duration();
-                        member.sync();
-                    }
-                }
+                if (level instanceof InteriorLevel) exposure.tick((ServerPlayerEntity) player);
+                if (level instanceof annina.world.levels.custom.DeepLevel)
+                    exploration.tick((ServerPlayerEntity) player, this);
+                beginTransitions(level.checkForTransition(this, player.getWorld()));
             }
 
             if (level == BackroomsLevels.LEVEL324_BACKROOMS_LEVEL && this.player.getWorld().getBlockState(this.player.getBlockPos().offset(Direction.DOWN, 3)).isOf(Blocks.RED_WOOL)) {
@@ -448,12 +471,23 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
                 sync();
             } else if (teleportingTimer <= 0) {
                 InitializeComponents.EVENTS.get(player.getWorld()).releaseIfCaptured((ServerPlayerEntity) player);
-                transfer.from().transitionOut(transfer);
                 // 池室从竖井上方入场，清除上一层的惯性，避免冲出下方水池。
                 Vec3d velocity = transfer.to() == BackroomsLevels.POOLROOMS_BACKROOMS_LEVEL
                         ? Vec3d.ZERO : player.getVelocity();
                 Vec3d landing = transfer.pos();
-                if (transfer.to() == BackroomsLevels.LEVEL1_BACKROOMS_LEVEL
+                boolean branch = BranchRoutes.isBranch(transfer);
+                if (branch) {
+                    // 维修门和电梯没有连续的速度映射。落点被改建时先找附近净空，完全无路则保留原层。
+                    velocity = Vec3d.ZERO;
+                    landing = BranchRoutes.safeLanding(destination, landing, transfer.to().getSpawnPos());
+                    if (landing == null) {
+                        cancelTransition();
+                        player.sendMessage(net.minecraft.text.Text.translatable("spb-revamped.door.blocked"), true);
+                        sync();
+                        return;
+                    }
+                    player.fallDistance = 0;
+                } else if (transfer.to() == BackroomsLevels.LEVEL1_BACKROOMS_LEVEL
                         || transfer.to() == BackroomsLevels.LEVEL2_BACKROOMS_LEVEL) {
                     // 同一区块内的玩家可能从楼梯边缘或玩家搭建的平台触发。
                     // 保留可站立的相对位置，映射到墙内或走廊外时退回已验证的本层入口。
@@ -466,9 +500,12 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
                     }
                     player.fallDistance = 0;
                 }
+                transfer.from().transitionOut(transfer);
                 TeleportTarget target = new TeleportTarget(destination, landing, velocity,
-                        player.getYaw(), player.getPitch(), TeleportTarget.ADD_PORTAL_CHUNK_TICKET);
+                        // 入口室从背后的 06 楼梯进入，抵达时面向海门。主线保留原有朝向。
+                        branch ? BranchRoutes.entryYaw(destination) : player.getYaw(), branch ? 0 : player.getPitch(), TeleportTarget.ADD_PORTAL_CHUNK_TICKET);
                 currentTransition = null;
+                poolDive = false;
                 teleportingTimer = -1;
                 if (player.teleportTo(target) != null) transfer.to().transitionIn(transfer);
                 sync();

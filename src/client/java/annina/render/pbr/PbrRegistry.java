@@ -51,7 +51,10 @@ public abstract class PbrRegistry {
      *             a value of 2 will have the texture repeat every 2 blocks, and so on.
      * @param textureResolution The resolution of the PBR textures. <b>They must all be the same resolution and be square</b>.
      */
-    public record PbrMaterial(boolean enableHeight, float depthMultiplier, float zoom, int textureResolution) {
-
+    public record PbrMaterial(boolean enableHeight, float depthMultiplier, float zoom, int textureResolution,
+                              boolean centeredRunner) {
+        public PbrMaterial(boolean enableHeight, float depthMultiplier, float zoom, int textureResolution) {
+            this(enableHeight, depthMultiplier, zoom, textureResolution, false);
+        }
     }
 }

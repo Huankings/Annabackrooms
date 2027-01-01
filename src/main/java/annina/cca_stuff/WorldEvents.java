@@ -103,6 +103,11 @@ public class WorldEvents implements AutoSyncedComponent, ServerTickingComponent 
         if (!world.getPlayers().isEmpty() && BackroomsLevels.isInBackrooms(world.getRegistryKey())) {
             ticks++;
             tickWorldEvents();
+            if (world instanceof net.minecraft.server.world.ServerWorld serverWorld) {
+                annina.entity.ai.InteriorWildlife.tick(serverWorld);
+                CaveFlood.tick(serverWorld);
+                annina.entity.deep.DeepWildlife.tick(serverWorld);
+            }
             if (activeSkinWalkerEntity == null) tickSkinWalkerCapturing();
         }
         BackroomsLevels.getLevel(world).ifPresent(level -> {

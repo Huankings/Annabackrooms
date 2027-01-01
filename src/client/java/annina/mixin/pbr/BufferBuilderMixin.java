@@ -48,7 +48,11 @@ public abstract class BufferBuilderMixin implements BlockMaterial {
             PbrRegistry.PbrMaterial material = backrooms$material;
             MemoryUtil.memPutFloat(address, material == null ? 1f : material.zoom());
             MemoryUtil.memPutFloat(address + 4, material == null ? 16f : material.textureResolution());
-            MemoryUtil.memPutFloat(address + 8, material != null && material.enableHeight() ? 1f : 0f);
+            // 复用既有参数槽的低两位：第 0 位是视差开关，第 1 位要求地毯按模型朝向居中。
+            // 同一套顶点格式仍可绘制全部旧材料，原来传入的 0 和 1 含义保持不变。
+            int flags = material != null && material.enableHeight() ? 1 : 0;
+            if (material != null && material.centeredRunner()) flags |= 2;
+            MemoryUtil.memPutFloat(address + 8, flags);
             MemoryUtil.memPutFloat(address + 12, material == null ? 0f : material.depthMultiplier());
         }
     }

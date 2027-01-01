@@ -46,7 +46,7 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Stream;
 
-/** 使用实际的 1.21.1 Codec、数据修复器、NBT 模板和区域算法，单独验证六层世界生成。 */
+/** 使用实际的 1.21.1 Codec、数据修复器、NBT 模板和区域算法，单独验证十二层世界生成。 */
 public final class CheckLayouts {
     private static final long SEED = 983481452L;
     private static long checkedWrites;
@@ -54,12 +54,19 @@ public final class CheckLayouts {
         return List.of(
                 BackroomsLevels.LEVEL0_BACKROOMS_LEVEL, BackroomsLevels.LEVEL1_BACKROOMS_LEVEL,
                 BackroomsLevels.POOLROOMS_BACKROOMS_LEVEL, BackroomsLevels.LEVEL2_BACKROOMS_LEVEL,
+                BackroomsLevels.LEVEL3_BACKROOMS_LEVEL, BackroomsLevels.LEVEL4_BACKROOMS_LEVEL,
+                BackroomsLevels.LEVEL5_BACKROOMS_LEVEL, BackroomsLevels.LEVEL6_BACKROOMS_LEVEL,
+                BackroomsLevels.LEVEL7_BACKROOMS_LEVEL, BackroomsLevels.LEVEL8_BACKROOMS_LEVEL,
                 BackroomsLevels.INFINITE_FIELD_BACKROOMS_LEVEL, BackroomsLevels.LEVEL324_BACKROOMS_LEVEL);
     }
 
     // 由 LayoutBootstrap 在原版注册表冻结之前调用。
     public static void register() {
         ModBlocks.init();
+        // 独立 JVM 没有 Fabric 在追加 Block 时执行的状态缓存初始化。
+        // 与正式游戏一样构建形状和含水状态，否则 waterlogged=true 的导绳会被误判为空气。
+        for (var block : annina.init.InteriorBlocks.blocks()) block.getStateManager().getStates().forEach(BlockState::initShapeCache);
+        ModBlocks.CAVE_FLOOD.getDefaultState().initShapeCache();
         ModItems.registerModItems();
         levels().forEach(BackroomsLevel::register);
     }
@@ -76,7 +83,13 @@ public final class CheckLayouts {
         )).getOps(JsonOps.INSTANCE);
         read(root.resolve("damage_type/acid_water.json"), DamageType.CODEC, ops);
         read(root.resolve("damage_type/smiler.json"), DamageType.CODEC, ops);
-        read(root.resolve("loot_table/crate_loot_table.json"), LootTable.CODEC, ops);
+        for (String damage : List.of("black_sludge", "occupied_window", "exposed_wire", "boiler_steam",
+                "hypothermia", "foul_air", "sharp_rock", "cave_heat", "rockfall", "tar_pool")) {
+            read(root.resolve("damage_type/" + damage + ".json"), DamageType.CODEC, ops);
+        }
+        for (String table : List.of("crate_loot_table", "station_cache", "hotel_luggage", "wet_bag", "field_cache", "spore_cache")) {
+            read(root.resolve("loot_table/" + table + ".json"), LootTable.CODEC, ops);
+        }
 
         // 临时会话只满足游戏模板管理器的初始化要求，不会打开玩家存档。
         var storage = LevelStorage.create(Path.of("layout_scratch"));
@@ -90,8 +103,11 @@ public final class CheckLayouts {
                 if (!(dimension.chunkGenerator() instanceof BackroomsChunkGenerator generator)) {
                     throw new AssertionError("错误的生成器 " + file);
                 }
-                layouts += checkLevel(generator, manager, level);
+                if (generator instanceof DeepChunkGenerator deep) {
+                    layouts += CheckDeep.verify(deep, manager, level);
+                } else layouts += checkLevel(generator, manager, level);
             }
+            CheckInteriors.verify(manager, manager.templates);
             if (checkedWrites == 0) throw new AssertionError("未执行模板放置");
             System.out.printf("通过检查，共 %d 个模板、%d 份区域布局、%d 次模拟方块写入。%n",
                     manager.templates.size(), layouts, checkedWrites);
@@ -133,7 +149,7 @@ public final class CheckLayouts {
                     templates.put(Identifier.of(SPBRevamped.MOD_ID, id), createTemplate(nbt));
                 }
             }
-            if (templates.size() < 285) throw new AssertionError("模板缺失，找到 " + templates.size());
+            if (templates.size() < 347) throw new AssertionError("模板缺失，找到 " + templates.size());
         }
 
         @Override
@@ -149,15 +165,16 @@ public final class CheckLayouts {
         Map<BlockPos, BlockState> entrance = new HashMap<>();
         boolean maze = generator instanceof Level0ChunkGenerator || generator instanceof Level1ChunkGenerator
                 || generator instanceof PoolroomsChunkGenerator;
-        int stride = maze ? 80 : 16;
+        boolean indoor = generator instanceof InteriorChunkGenerator;
+        int stride = maze || indoor ? 80 : 16;
         int limit = (generator instanceof InfGrassChunkGenerator ? 70 : 8) * stride;
         for (int x = -limit; x <= limit; x += stride) {
             for (int z = -limit; z <= limit; z += stride) {
                 var rooms = plan(generator, manager, level, x, z);
-                if (maze) checkGrid(level, rooms, x, z);
-                if (maze && x >= -80 && x <= 0 && z >= -80 && z <= 0) {
+                if (maze || indoor) checkGrid(level, rooms, x, z);
+                if ((maze || indoor) && x >= -80 && x <= 0 && z >= -80 && z <= 0) {
                     checkPlacement(rooms, x - 32, z - 32, 80, entrance);
-                } else if (!maze && x >= -16 && x <= 48 && z >= -16 && z < 32) {
+                } else if (!maze && !indoor && x >= -16 && x <= 48 && z >= -16 && z < 32) {
                     checkPlacement(rooms, x, z, 16, entrance);
                 }
                 if (Math.abs(x) <= stride && Math.abs(z) <= stride && !rooms.equals(plan(generator, manager, level, x, z))) {
@@ -167,10 +184,14 @@ public final class CheckLayouts {
             }
         }
         checkSpawn(level, entrance);
+        if (generator instanceof Level2ChunkGenerator) CheckInteriors.doors(generator, manager, level);
         List<String> required = switch (level.getLevelId()) {
             case "level0" -> List.of("level0/stairwell_0");
             case "level1" -> List.of("level1/stairwell_1", "level1/stairwell2_1");
             case "level2" -> List.of("level2/stairwell2_2");
+            case "level3" -> List.of("level3/distribution", "level3/generator_lift", "level3/hotel_lift", "level3/sanctum");
+            case "level4" -> List.of("level4/reception", "level4/transfer", "level4/stairwell", "level4/maintenance");
+            case "level5" -> List.of("level5/promenade", "level5/lift_lobby", "level5/stairwell", "level5/beverly", "level5/hive");
             case "poolrooms" -> List.of("poolrooms/entrance", "poolrooms/poolrooms_exit", "poolrooms/poolrooms_exit2");
             case "inf_grass" -> List.of("inf_grass/exit");
             case "level324" -> List.of("level324/gas_station");
@@ -240,7 +261,7 @@ public final class CheckLayouts {
     }
 
     // 只模拟方块写入边界。方块实体的读写、照明和碰撞仍需在真实世界中测试。
-    private static void checkPlacement(List<RoomLayout.Room> rooms, int x, int z, int size, Map<BlockPos, BlockState> entrance) {
+    static void checkPlacement(List<RoomLayout.Room> rooms, int x, int z, int size, Map<BlockPos, BlockState> entrance) {
         for (int dx = 0; dx < size; dx += 16) {
             for (int dz = 0; dz < size; dz += 16) {
                 BlockBox box = new BlockBox(x + dx, -64, z + dz, x + dx + 15, 319, z + dz + 15);
@@ -250,7 +271,7 @@ public final class CheckLayouts {
                             if (method.getName().equals("setBlockState")) {
                                 if (!box.contains((BlockPos) args[0])) throw new AssertionError("区块外写入 " + args[0] + " " + box);
                                 BlockPos pos = (BlockPos) args[0];
-                                if (pos.getX() >= -1 && pos.getZ() >= -1 && pos.getY() <= 67) {
+                                if (size == 16 || pos.getX() >= -1 && pos.getZ() >= -1 && pos.getY() <= 67) {
                                     entrance.put(pos.toImmutable(), (BlockState) args[1]);
                                 }
                                 checkedWrites++;

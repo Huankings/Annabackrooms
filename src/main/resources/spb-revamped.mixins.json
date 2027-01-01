@@ -26,6 +26,7 @@
   },
   "client": [
     "CameraMixin",
+    "SeaFogMixin",
     "DinoDebugRendererMixin",
     "DisableF3Mixin",
     "DisableJumpMixin",
@@ -38,6 +39,7 @@
     "MinecraftClientMixin",
     "PlayerEntityRendererMixin",
     "PlayerInventoryMixin",
+    "QuickPlayMixin",
     "RemoveBlockBreakParticlesMixin",
     "WorldRendererAccessor",
     "WorldRendererMixin",

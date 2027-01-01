@@ -402,5 +402,137 @@
     "sounds": [
       "spb-revamped:walker/walker-start-screech"
     ]
+  },
+  "hound_growl": {
+    "subtitle": "subtitles.spb-revamped.hound_growl",
+    "sounds": [
+      "spb-revamped:interiors/hound_growl"
+    ]
+  },
+  "moth_wings": {
+    "subtitle": "subtitles.spb-revamped.moth_wings",
+    "sounds": [
+      "spb-revamped:interiors/moth_wings"
+    ]
+  },
+  "station_hum": {
+    "subtitle": "subtitles.spb-revamped.station_hum",
+    "sounds": [
+      "spb-revamped:interiors/station_hum"
+    ]
+  },
+  "steam_vent": {
+    "subtitle": "subtitles.spb-revamped.steam_vent",
+    "sounds": [
+      "spb-revamped:interiors/steam_vent"
+    ]
+  },
+  "hotel_whisper": {
+    "subtitle": "subtitles.spb-revamped.hotel_whisper",
+    "sounds": [
+      "spb-revamped:interiors/hotel_whisper"
+    ]
+  },
+  "surf_trace": {
+    "subtitle": "subtitles.spb-revamped.surf_trace",
+    "sounds": [
+      "spb-revamped:deep/surf_trace"
+    ]
+  },
+  "valve_echo": {
+    "subtitle": "subtitles.spb-revamped.valve_echo",
+    "sounds": [
+      "spb-revamped:deep/valve_echo"
+    ]
+  },
+  "blind_breath": {
+    "subtitle": "subtitles.spb-revamped.blind_breath",
+    "sounds": [
+      "spb-revamped:deep/blind_breath"
+    ]
+  },
+  "false_steps": {
+    "subtitle": "subtitles.spb-revamped.false_steps",
+    "sounds": [
+      "spb-revamped:deep/false_steps"
+    ]
+  },
+  "air_whisper": {
+    "subtitle": "subtitles.spb-revamped.air_whisper",
+    "sounds": [
+      "spb-revamped:deep/air_whisper"
+    ]
+  },
+  "depth_crack": {
+    "subtitle": "subtitles.spb-revamped.depth_crack",
+    "sounds": [
+      "spb-revamped:deep/depth_crack"
+    ]
+  },
+  "pulse_alarm": {
+    "subtitle": "subtitles.spb-revamped.pulse_alarm",
+    "sounds": [
+      "spb-revamped:deep/pulse_alarm"
+    ]
+  },
+  "hunter_click": {
+    "subtitle": "subtitles.spb-revamped.hunter_click",
+    "sounds": [
+      "spb-revamped:deep/hunter_click"
+    ]
+  },
+  "leviathan": {
+    "subtitle": "subtitles.spb-revamped.leviathan",
+    "sounds": [
+      "spb-revamped:deep/leviathan"
+    ]
+  },
+  "drip_echo": {
+    "subtitle": "subtitles.spb-revamped.drip_echo",
+    "sounds": [
+      "spb-revamped:deep/drip_echo"
+    ]
+  },
+  "collapse": {
+    "subtitle": "subtitles.spb-revamped.collapse",
+    "sounds": [
+      "spb-revamped:deep/collapse"
+    ]
+  },
+  "flood_rush": {
+    "subtitle": "subtitles.spb-revamped.flood_rush",
+    "sounds": [
+      "spb-revamped:deep/flood_rush"
+    ]
+  },
+  "limb_rattle": {
+    "subtitle": "subtitles.spb-revamped.limb_rattle",
+    "sounds": [
+      "spb-revamped:deep/limb_rattle"
+    ]
+  },
+  "bore_quake": {
+    "subtitle": "subtitles.spb-revamped.bore_quake",
+    "sounds": [
+      "spb-revamped:deep/bore_quake"
+    ]
+  },
+  "tar_burst": {
+    "subtitle": "subtitles.spb-revamped.tar_burst",
+    "sounds": [
+      "spb-revamped:deep/tar_burst"
+    ]
+  },
+  "guide_flicker": {
+    "subtitle": "subtitles.spb-revamped.guide_flicker",
+    "sounds": [
+      "spb-revamped:deep/guide_flicker"
+    ]
+  },
+  "rain_cave": {
+    "subtitle": "subtitles.spb-revamped.rain_cave",
+    "sounds": [
+      "spb-revamped:deep/rain_cave"
+    ]
   }
 }

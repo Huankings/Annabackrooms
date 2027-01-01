@@ -8,6 +8,8 @@ import annina.command.LevelCommand;
 import annina.command.SkinwalkerCommand;
 import annina.compat.modmenu.ConfigStuff;
 import annina.entity.custom.SkinWalkerEntity;
+import annina.entity.custom.DeathmothEntity;
+import annina.entity.custom.HoundEntity;
 import annina.entity.custom.SmilerEntity;
 import annina.entity.ik.util.PrAnCommonClass;
 import annina.init.*;
@@ -67,6 +69,10 @@ public class SPBRevamped implements ModInitializer {
 
         PrAnCommonClass.init();
 
+        annina.entity.deep.DeepSpecies.register();
+        FabricDefaultAttributeRegistry.register(ModEntities.HOUND, HoundEntity.attributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.FEMALE_DEATHMOTH, DeathmothEntity.attributes(true));
+        FabricDefaultAttributeRegistry.register(ModEntities.MALE_DEATHMOTH, DeathmothEntity.attributes(false));
         FabricDefaultAttributeRegistry.register(ModEntities.SKIN_WALKER_ENTITY, SkinWalkerEntity.createSkinWalkerAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.SMILER_ENTITY, SmilerEntity.createSmilerAttributes());
 

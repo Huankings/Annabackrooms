@@ -45,7 +45,8 @@ public final class LevelCommand {
                                         ? player.getRespawnTarget(true, TeleportTarget.NO_OP).pos()
                                         : player.getWorldSpawnPos(destination, destination.getSpawnPos()).toBottomCenterPos();
                             }
-                            TeleportTarget target = new TeleportTarget(destination, pos, Vec3d.ZERO, 0, 0, TeleportTarget.ADD_PORTAL_CHUNK_TICKET);
+                            TeleportTarget target = new TeleportTarget(destination, pos, Vec3d.ZERO,
+                                    annina.world.levels.BranchRoutes.entryYaw(destination), 0, TeleportTarget.ADD_PORTAL_CHUNK_TICKET);
                             if (player.teleportTo(target) == null) return 0;
                             player.fallDistance = 0;
                             if (level.getWorldKey() == World.OVERWORLD) component.loadPlayerSavedInventory();

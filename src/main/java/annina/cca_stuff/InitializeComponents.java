@@ -39,6 +39,10 @@ public class InitializeComponents implements EntityComponentInitializer, WorldCo
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
             EVENTS.get(origin).releaseIfCaptured(player);
             PLAYER.get(player).cancelTransition();
+            // 个人导航、捕获与手电范围不能跟随跨维度命令漂移。旧层入口清理逻辑仍由原事件处理。
+            if (destination.getRegistryKey() == annina.init.BackroomsLevels.LEVEL6_WORLD_KEY)
+                PLAYER.get(player).setFlashLightOn(false);
+            PLAYER.get(player).sync();
         });
     }
 

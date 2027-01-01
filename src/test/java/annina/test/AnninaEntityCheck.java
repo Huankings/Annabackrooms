@@ -37,6 +37,9 @@ public final class AnninaEntityCheck {
         input.putInt("savedSelectedSlot", 8);
         input.putInt("prevGameMode", GameMode.ADVENTURE.getId());
         input.putInt("stamina", 120);
+        // 领用次数是私人存档数据，手电过载是短暂显示状态；重登时必须分别处理。
+        input.putInt("expeditionKits", 3);
+        input.putByte("caveLight", (byte) -1);
         input.putInt("teleportingTimer", 50);
         for (String flag : List.of("isDoingCutscene", "shouldNoClip", "hasBeenCaptured", "shouldBeMuted", "isBeingReleased"))
             input.putBoolean(flag, true);
@@ -47,6 +50,8 @@ public final class AnninaEntityCheck {
         var saved = new NbtCompound();
         state.writeToNbt(saved, null);
         check(saved.get("savedInventory").equals(inventory) && saved.getInt("savedSelectedSlot") == 8, "inventory NBT");
+        check(saved.getInt("expeditionKits") == 3 && !saved.contains("caveLight")
+                && state.exploration.canSwitchOn(), "deep rejoin and kit persistence");
         inventory.clear();
         check(saved.getList("savedInventory", NbtElement.COMPOUND_TYPE).size() == 3, "independent inventory snapshot");
         var buf = new RegistryByteBuf(Unpooled.buffer(), null);
@@ -55,6 +60,7 @@ public final class AnninaEntityCheck {
             state.writeSyncPacket(buf, null);
             var synced = buf.readNbt();
             check(synced.getInt("teleportingTimer") == 45 && !synced.contains("savedInventory"), "private inventory excluded from network");
+            check(!synced.contains("expeditionKits"), "private supply ledger excluded from network");
             var client = new PlayerComponent(null);
             buf.readerIndex(0);
             client.applySyncPacket(buf);

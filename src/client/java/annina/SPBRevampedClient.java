@@ -10,6 +10,7 @@ import annina.compat.modmenu.ConfigDefinitions;
 import annina.compat.modmenu.ConfigStuff;
 import annina.entity.client.model.SmilerModel;
 import annina.entity.client.renderer.SkinWalkerRenderer;
+import annina.entity.client.renderer.InteriorMobRenderer;
 import annina.entity.client.renderer.SmilerRenderer;
 import annina.entity.client.renderer.WalkerRenderer;
 import annina.init.*;
@@ -167,6 +168,8 @@ public class SPBRevampedClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.RUG_2, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.RED_METAL_CASING, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.WINDOW, RenderLayer.getTranslucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(InteriorBlocks.fixture("wet_puddle"), RenderLayer.getTranslucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(InteriorBlocks.fixture("tilted_surface"), RenderLayer.getTranslucent());
 
         BlockEntityRendererFactories.register(ModBlockEntities.FLUORESCENT_LIGHT_BLOCK_ENTITY, FluorescentLightBlockEntityRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.THIN_FLUORESCENT_LIGHT_BLOCK_ENTITY, ThinFluorescentLightBlockEntityRenderer::new);
@@ -175,6 +178,17 @@ public class SPBRevampedClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.SKIN_WALKER_ENTITY, SkinWalkerRenderer::new);
         EntityRendererRegistry.register(ModEntities.WALKER_ENTITY, WalkerRenderer::new);
         EntityRendererRegistry.register(ModEntities.SMILER_ENTITY, SmilerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.HOUND, ctx -> new InteriorMobRenderer<>(ctx, "hound", 1f, .39f));
+        EntityRendererRegistry.register(ModEntities.FEMALE_DEATHMOTH,
+                ctx -> new InteriorMobRenderer<>(ctx, "deathmoth_female", .43f * 16 / 36.52f, .09f));
+        EntityRendererRegistry.register(ModEntities.MALE_DEATHMOTH,
+                ctx -> new InteriorMobRenderer<>(ctx, "deathmoth_male", .33f * 16 / 38.62f, .07f));
+
+        for (var species : annina.entity.deep.DeepSpecies.values()) {
+            EntityRendererRegistry.register(species.type(), ctx -> new annina.entity.client.renderer.DeepMobRenderer(ctx, species));
+        }
+        annina.item.client.renderer.ExpeditionArmorRenderer.register();
+        ClientTickEvents.END_CLIENT_TICK.register(annina.render.DeepAtmosphere::tick);
 
         EntityModelLayerRegistry.registerModelLayer(ModModelLayers.SMILER, SmilerModel::getTexturedModelData);
 
@@ -214,6 +228,13 @@ public class SPBRevampedClient implements ClientModInitializer {
                 PbrRegistry.registerPBR(ModBlocks.FLOOR_TILING,      new PbrRegistry.PbrMaterial(true, 0.37f,8.0f,   1024));
                 PbrRegistry.registerPBR(ModBlocks.PAVEMENT,          new PbrRegistry.PbrMaterial(true, 0.37f,8.0f,   1024));
 
+                // 仅完整六面建筑材料使用世界坐标平铺。柜门、铭牌与家具保留 Blockbench 导出的逐面 UV。
+                InteriorBlocks.surfaces().forEach((block, material) -> {
+                    if (material.resolution() > 0) {
+                        PbrRegistry.registerPBR(block, new PbrRegistry.PbrMaterial(material.depth() > 0,
+                                material.depth(), material.zoom(), material.resolution(), block == InteriorBlocks.hotelRunner));
+                    }
+                });
                 BlockIdMap.init = false;
 
                 if (System.getProperty("os.name").toLowerCase().contains("mac")) {
@@ -258,7 +279,8 @@ public class SPBRevampedClient implements ClientModInitializer {
                         applyWorldUniforms(program, world);
                         program.setInt("VanillaLighting", !shouldRenderCameraEffect() || level == null || level.hasVanillaLighting() ? 1 : 0);
                         // 通电的暗廊保留少量灯光漫反射，停电后退回原本的暗场。
-                        program.setFloat("AmbientBrightness", litHallway ? 0.16f : 0.035f);
+                        program.setFloat("AmbientBrightness", world.getRegistryKey() == BackroomsLevels.LEVEL6_WORLD_KEY
+                                && annina.render.DeepAtmosphere.inspection() ? .85f : litHallway ? 0.16f : 0.035f);
                     }
                 }
             }
@@ -421,6 +443,8 @@ public class SPBRevampedClient implements ClientModInitializer {
                             shaderProgram.setVector("prevCameraPos", PreviousUniforms.prevCameraPos);
                         }
 
+                        // 末段 VHS 独立于前面的世界着色器列表，每帧显式覆盖，离开海洋必须回到 -1。
+                        shaderProgram.setFloat("SeaDepth", annina.render.DeepAtmosphere.depth(camera));
                         shaderProgram.setFloat("MotionBlurStrength", ConfigStuff.motionBlurStrength);
                         shaderProgram.setInt("RenderProfile", ConfigStuff.renderProfile.ordinal());
                         shaderProgram.setInt("HasHistory", PreviousUniforms.prevModelViewMat == null ? 0 : 1);
@@ -520,10 +544,12 @@ public class SPBRevampedClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> {
             ShadowMapRenderer.invalidate();
             PreviousUniforms.reset();
+            annina.render.DeepAtmosphere.reset(client);
         });
 
         //*For some reason veil lights aren't removed when you leave the game
         ClientConnectionEvents.DISCONNECT.register(client -> {
+            annina.render.DeepAtmosphere.reset(client);
             ShadowMapRenderer.invalidate();
             PreviousUniforms.reset();
             camera = null;
@@ -646,6 +672,8 @@ public class SPBRevampedClient implements ClientModInitializer {
         access.setFloat("sunsetTimer", sunsetTime);
         access.setInt("RenderProfile", ConfigStuff.renderProfile.ordinal());
         access.setInt("HasPoolShadow", ConfigStuff.enableShadows && ShadowMapRenderer.hasPoolShadow() ? 1 : 0);
+        access.setInt("IsOceanRoom", world.getRegistryKey() == BackroomsLevels.LEVEL7_WORLD_KEY ? 1 : 0);
+        access.setInt("IsKarst", world.getRegistryKey() == BackroomsLevels.LEVEL8_WORLD_KEY ? 1 : 0);
         access.setInt("HasPoolWater", world.getRegistryKey() == BackroomsLevels.POOLROOMS_WORLD_KEY ? 1 : 0);
         access.setInt("IsLevel324", world.getRegistryKey() == BackroomsLevels.LEVEL324_WORLD_KEY ? 1 : 0);
         access.setInt("IsInfiniteField", world.getRegistryKey() == BackroomsLevels.INFINITE_FIELD_WORLD_KEY ? 1 : 0);

@@ -32,6 +32,11 @@ public class InGameHudMixin {
         return SPBRevampedClient.shouldRenderCameraEffect() && !ConfigStuff.useDefaultGUI;
     }
 
+    @Inject(method = "render", at = @At("HEAD"))
+    private void annina$deepScene(DrawContext context, net.minecraft.client.render.RenderTickCounter ticks, CallbackInfo ci) {
+        annina.render.DeepAtmosphere.overlay(context);
+    }
+
     // 整条快捷栏共享一对矩阵，避免图标、数量和背景在不同缩放下错位。
     @Inject(method = "renderHotbar", at = @At("HEAD"))
     private void annina$beginBar(DrawContext ctx, net.minecraft.client.render.RenderTickCounter counter, CallbackInfo ci) {

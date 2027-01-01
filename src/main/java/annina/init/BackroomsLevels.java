@@ -1,6 +1,10 @@
 package annina.init;
 
 import annina.SPBRevamped;
+import annina.world.generation.chunk_generator.InteriorChunkGenerator;
+import annina.world.generation.chunk_generator.Level6ChunkGenerator;
+import annina.world.generation.chunk_generator.Level7ChunkGenerator;
+import annina.world.generation.chunk_generator.Level8ChunkGenerator;
 import annina.world.levels.BackroomsLevel;
 import annina.world.levels.WorldRepresentingBackroomsLevel;
 import annina.world.levels.custom.*;
@@ -26,6 +30,12 @@ public class BackroomsLevels {
     public static final RegistryKey<World> LEVEL0_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level0"));
     public static final RegistryKey<World> LEVEL1_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level1"));
     public static final RegistryKey<World> LEVEL2_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level2"));
+    public static final RegistryKey<World> LEVEL3_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level3"));
+    public static final RegistryKey<World> LEVEL4_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level4"));
+    public static final RegistryKey<World> LEVEL5_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level5"));
+    public static final RegistryKey<World> LEVEL6_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level6"));
+    public static final RegistryKey<World> LEVEL7_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level7"));
+    public static final RegistryKey<World> LEVEL8_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level8"));
     public static final RegistryKey<World> POOLROOMS_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "poolrooms"));
     public static final RegistryKey<World> INFINITE_FIELD_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "infinite_field"));
     public static final RegistryKey<World> LEVEL324_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(SPBRevamped.MOD_ID, "level324"));
@@ -33,6 +43,12 @@ public class BackroomsLevels {
     public static final BackroomsLevel LEVEL0_BACKROOMS_LEVEL = new Level0BackroomsLevel();
     public static final BackroomsLevel LEVEL1_BACKROOMS_LEVEL = new Level1BackroomsLevel();
     public static final BackroomsLevel LEVEL2_BACKROOMS_LEVEL = new Level2BackroomsLevel();
+    public static final InteriorLevel LEVEL3_BACKROOMS_LEVEL = new InteriorLevel(LEVEL3_WORLD_KEY, InteriorChunkGenerator.STATION);
+    public static final InteriorLevel LEVEL4_BACKROOMS_LEVEL = new InteriorLevel(LEVEL4_WORLD_KEY, InteriorChunkGenerator.OFFICE);
+    public static final InteriorLevel LEVEL5_BACKROOMS_LEVEL = new InteriorLevel(LEVEL5_WORLD_KEY, InteriorChunkGenerator.HOTEL);
+    public static final DeepLevel LEVEL6_BACKROOMS_LEVEL = new DeepLevel(LEVEL6_WORLD_KEY, Level6ChunkGenerator.CODEC, Level6ChunkGenerator.ENTRY);
+    public static final DeepLevel LEVEL7_BACKROOMS_LEVEL = new DeepLevel(LEVEL7_WORLD_KEY, Level7ChunkGenerator.CODEC, Level7ChunkGenerator.ENTRY);
+    public static final DeepLevel LEVEL8_BACKROOMS_LEVEL = new DeepLevel(LEVEL8_WORLD_KEY, Level8ChunkGenerator.CODEC, Level8ChunkGenerator.ENTRY);
     public static final BackroomsLevel POOLROOMS_BACKROOMS_LEVEL = new PoolroomsBackroomsLevel();
     public static final BackroomsLevel INFINITE_FIELD_BACKROOMS_LEVEL = new InfiniteGrassBackroomsLevel();
     public static final BackroomsLevel OVERWORLD_REPRESENTING_BACKROOMS_LEVEL = new OverworldRepresentingBackroomsLevel();
@@ -44,10 +60,16 @@ public class BackroomsLevels {
         BACKROOMS_LEVELS.add(LEVEL0_BACKROOMS_LEVEL);
         BACKROOMS_LEVELS.add(LEVEL1_BACKROOMS_LEVEL);
         BACKROOMS_LEVELS.add(LEVEL2_BACKROOMS_LEVEL);
+        BACKROOMS_LEVELS.add(LEVEL3_BACKROOMS_LEVEL);
+        BACKROOMS_LEVELS.add(LEVEL4_BACKROOMS_LEVEL);
+        BACKROOMS_LEVELS.add(LEVEL5_BACKROOMS_LEVEL);
         BACKROOMS_LEVELS.add(POOLROOMS_BACKROOMS_LEVEL);
         BACKROOMS_LEVELS.add(INFINITE_FIELD_BACKROOMS_LEVEL);
         BACKROOMS_LEVELS.add(OVERWORLD_REPRESENTING_BACKROOMS_LEVEL);
         BACKROOMS_LEVELS.add(LEVEL324_BACKROOMS_LEVEL);
+        BACKROOMS_LEVELS.add(LEVEL6_BACKROOMS_LEVEL);
+        BACKROOMS_LEVELS.add(LEVEL7_BACKROOMS_LEVEL);
+        BACKROOMS_LEVELS.add(LEVEL8_BACKROOMS_LEVEL);
 
         for (BackroomsLevel backroomsLevel : BACKROOMS_LEVELS) {
             backroomsLevel.register();
@@ -101,13 +123,19 @@ public class BackroomsLevels {
         return null;
     }
 
-    public static Map<String, RegistryKey<World>> definitions = Map.of(
-            "LEVEL0",         LEVEL0_WORLD_KEY,
-            "LEVEL1",         LEVEL1_WORLD_KEY,
-            "LEVEL2",         LEVEL2_WORLD_KEY,
-            "LEVEL324",       LEVEL324_WORLD_KEY,
-            "POOLROOMS",      POOLROOMS_WORLD_KEY,
-            "INFINITE_FIELD", INFINITE_FIELD_WORLD_KEY
+    public static Map<String, RegistryKey<World>> definitions = Map.ofEntries(
+            Map.entry("LEVEL0", LEVEL0_WORLD_KEY),
+            Map.entry("LEVEL1", LEVEL1_WORLD_KEY),
+            Map.entry("LEVEL2", LEVEL2_WORLD_KEY),
+            Map.entry("LEVEL3", LEVEL3_WORLD_KEY),
+            Map.entry("LEVEL4", LEVEL4_WORLD_KEY),
+            Map.entry("LEVEL5", LEVEL5_WORLD_KEY),
+            Map.entry("LEVEL324", LEVEL324_WORLD_KEY),
+            Map.entry("POOLROOMS", POOLROOMS_WORLD_KEY),
+            Map.entry("INFINITE_FIELD", INFINITE_FIELD_WORLD_KEY),
+            Map.entry("LEVEL6", LEVEL6_WORLD_KEY),
+            Map.entry("LEVEL7", LEVEL7_WORLD_KEY),
+            Map.entry("LEVEL8", LEVEL8_WORLD_KEY)
     );
 
     public static Optional<BackroomsLevel> getById(String levelId) {

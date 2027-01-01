@@ -39,6 +39,14 @@ public class ConfigStuff extends MidnightConfig {
     @Entry(category = VIDEO)
     public static boolean enableHint = true;
 
+    // 触边线只提示紧邻的墙。亮场检修需要本地配置和创造/旁观身份同时成立。
+    @Entry(category = VIDEO)
+    public static boolean tactileOutline = false;
+    @Entry(category = VIDEO)
+    public static boolean inspectDarkMaze = false;
+    @Entry(category = VIDEO)
+    public static boolean oceanRoll = true;
+
 
     @Comment(category = VIDEO)
     public static Comment spacer2;

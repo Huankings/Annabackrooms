@@ -25,6 +25,7 @@ uniform float MotionBlurStrength;
 uniform float DistortionStrength;
 uniform int RenderProfile;
 uniform int HasHistory;
+uniform float SeaDepth;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -102,6 +103,17 @@ void main() {
         if(CreepyFace2 == 1) {
             fragColor = texture(CreepyFace2Image, texCoord + Rand * 0.01) + Rand.x;
         }
+    }
+
+    // 第 7 层的远距消光独立于池室折射。用已合成的深度限制 PBR、发光部件与实体，
+    // 避免深海灯点穿过整个山体，手持装备和复活动画保持原色。
+    if (SeaDepth >= 0.0 && youCantEscape == 0 && Jumpscare == 0 && texture(HandDepth, uv).r >= 1.0) {
+        float distanceToSurface = length(viewPosFromDepthSample(texture(TotalDepth, uv).r, uv));
+        float light = clamp(1.0 - SeaDepth / 64.0, 0.0, 1.0);
+        float end = mix(15.0, 37.0, light);
+        vec3 oceanColor = mix(vec3(0.002, 0.009, 0.015), vec3(0.043, 0.163, 0.224), light);
+        fragColor.rgb = mix(fragColor.rgb * vec3(0.80 + 0.17 * light, 0.95, 1.0),
+                            oceanColor, smoothstep(1.5, end, distanceToSurface));
     }
 
     //VHS POSST EFFECTS

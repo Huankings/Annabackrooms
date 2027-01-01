@@ -106,7 +106,8 @@ public final class InitializePackets {
             var component = InitializeComponents.PLAYER.get(player);
             switch (packet.key()) {
                 case "flashlight" -> component.setFlashLightOn(packet.value() && !player.isSpectator()
-                        && !component.hasBeenCaptured() && BackroomsLevels.getLevel(player.getWorld())
+                        && !component.hasBeenCaptured() && component.exploration.canSwitchOn()
+                        && BackroomsLevels.getLevel(player.getWorld())
                         .map(level -> level.allowsTorch().value()).orElse(false));
                 case "cutscene" -> { if (!packet.value()) component.setDoingCutscene(false); }
                 case "beingCaptured" -> { if (!packet.value()) component.setBeingCaptured(false); }

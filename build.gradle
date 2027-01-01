@@ -157,7 +157,103 @@ tasks.register('checkDistribution') {
                     throw new GradleException("翻译或占位符异常 $key")
             }
             def count = zip.entries().findAll { it.name.startsWith('data/spb-revamped/structure/') && it.name.endsWith(".nbt") }.size()
-            if (count < 285) throw new GradleException("打包的结构数量不足 $count")
+            // 同时核对支线数据和客户端资源，不能只靠总数判断是否漏了某一层。
+            def assets = "assets/spb-revamped"
+            def data = "data/spb-revamped"
+            def requireFile = { path ->
+                if (!zip.getEntry(path) || zip.getEntry(path).size == 0) throw new GradleException("发行包缺少 $path")
+            }
+            requireFile("ANNINA-BACKROOMS-CREDITS.txt")
+            requireFile(mod.accessWidener)
+            (3..8).each { n ->
+                if (readJson("$data/dimension/level${n}.json").generator.type != "spb-revamped:level${n}_chunk_generator")
+                    throw new GradleException("维度与生成器不匹配 level$n")
+            }
+            ["station_cache", "hotel_luggage", "field_cache", "spore_cache", "wet_bag"].each { requireFile("$data/loot_table/${it}.json") }
+            ["level2/service_3", "level2/service_4", "level3/sanctum", "level4/transfer", "level5/beverly"].each {
+                requireFile("$data/structure/${it}.nbt")
+            }
+            def interiors = readJson("annina/interiors.json")
+            (interiors.surfaces + interiors.fixtures).each { name, entry ->
+                if (!cn.containsKey("block.spb-revamped.$name".toString())) throw new GradleException("未翻译的室内方块 $name")
+                readJson("$assets/blockstates/${name}.json").variants.values().each { variant ->
+                    requireFile("$assets/models/" + variant.model.split(":")[1] + ".json")
+                }
+                requireFile("$assets/models/item/${name}.json")
+                if (entry.resolution) {
+                    def color = readJson("$assets/models/block/${name}.json").textures.all.split(":")[1]
+                    ["color", "normal", "height"].each { part ->
+                        requireFile("$assets/textures/" + color.replaceFirst(/_color$/, "_" + part) + ".png")
+                    }
+                }
+            }
+            ["hound": 7, "deathmoth_male": 4, "deathmoth_female": 4].each { name, expected ->
+                def geo = readJson("$assets/geo/entity/${name}.geo.json")["minecraft:geometry"][0]
+                def clips = readJson("$assets/animations/entity/${name}.animation.json").animations
+                requireFile("$assets/textures/entity/${name}.png")
+                if (clips.size() != expected || clips.values().any { !geo.bones.name.containsAll(it.bones.keySet()) })
+                    throw new GradleException("实体骨骼与动作不一致 $name")
+            }
+            ["almond_water", "green_almond_water"].each { requireFile("$assets/models/item/${it}.json") }
+            ["hotel_whisper", "hound_growl", "moth_wings", "steam_vent", "station_hum"].each {
+                requireFile("$assets/sounds/interiors/${it}.ogg")
+            }
+            // 检查深层正式游戏资源，遗漏一个通道或方向模型也应视为发行失败。
+            def deep = readJson("annina/deep.json")
+            if (deep.surfaces.size() != 61 || deep.fixtures.size() < 91)
+                throw new GradleException("第 6 至 8 层建筑清单不完整")
+            (deep.surfaces + deep.fixtures).each { name, entry ->
+                if (!cn.containsKey("block.spb-revamped.$name".toString())) throw new GradleException("缺少深层方块译名 $name")
+                def map = readJson("$assets/blockstates/${name}.json").variants
+                int size = entry.width ? entry.width * entry.height * entry.depth : 1
+                if (map.size() != (entry.width ? 4 * size : 1)) throw new GradleException("方块方向或部件数不匹配 $name")
+                map.values().each { model -> requireFile("$assets/models/" + model.model.split(":")[1] + ".json") }
+                requireFile("$assets/models/item/${name}.json")
+                if (entry.resolution) {
+                    def base = readJson("$assets/models/block/${name}.json").textures.all.split(":")[1]
+                    ["color", "normal", "height"].each { channel ->
+                        requireFile("$assets/textures/" + base.replaceFirst(/_color$/, "_" + channel) + ".png")
+                    }
+                }
+            }
+            ["level6/valve", "level6/tide", "level7/entrance", "level7/hatch", "level7/mountain",
+             "level7/ossuary", "level7/ring", "level7/fort", "level8/landing", "level8/temple", "level8/shaft",
+             "level8/hollow_nest", "level8/lane", "level8/breakdown", "level8/hive_rim", "level8/survey", "level8/web"]
+                    .each { requireFile("$data/structure/${it}.nbt") }
+            int frames = 0
+            ["shallow_hunter": 6, "deep_hunter": 7, "camo_crawler": 7, "light_guide": 5,
+             "wrangler": 7, "cave_arachnid": 6, "tar_hands": 6, "death_rat": 6].each { name, countExpected ->
+                def geometry = readJson("$assets/geo/entity/${name}.geo.json")["minecraft:geometry"][0]
+                def clips = readJson("$assets/animations/entity/${name}.animation.json").animations
+                if (!cn.containsKey("entity.spb-revamped.$name".toString()) || clips.size() != countExpected
+                        || clips.values().any { !geometry.bones.name.containsAll(it.bones.keySet()) })
+                    throw new GradleException("深层实体骨骼或动作不完整 $name")
+                clips.values().each { clip ->
+                    clip.bones.values().each { bone -> bone.values().each { keys -> frames += keys.size() } }
+                }
+                requireFile("$assets/textures/entity/${name}.png")
+                if (!(name in ["light_guide", "camo_crawler"])) requireFile("$assets/textures/entity/${name}_glowmask.png")
+            }
+            if (frames != 32341) throw new GradleException("深层动画与审核版关键帧总数不符 $frames")
+            ["cave_arachnid_calcite", "cave_arachnid_calcite_glowmask", "camo_crawler_shale"].each {
+                requireFile("$assets/textures/entity/${it}.png")
+            }
+            ["pulse_beacon", "dive_reel", "hand_warmer", "caving_suit", "respirator", "cave_beacon", "xenon_marble", "field_pack"].each {
+                requireFile("$assets/models/item/${it}.json")
+                if (!cn.containsKey("item.spb-revamped.$it".toString())) throw new GradleException("缺少装备译名 $it")
+            }
+            ["coat", "sleeve_l", "sleeve_r", "leg_l", "leg_r", "helmet", "mask"].each { requireFile("$assets/models/equipment/${it}.json") }
+            requireFile("data/minecraft/tags/block/climbable.json")
+            requireFile("data/minecraft/tags/entity_type/can_breathe_under_water.json")
+            def effects = readJson("$assets/sounds.json").findAll { _, sound -> sound.sounds[0].toString().startsWith("spb-revamped:deep/") }
+            if (effects.size() < 17) throw new GradleException("深层音效缺失")
+            effects.each { sound, entry ->
+                requireFile("$assets/sounds/deep/${sound}.ogg")
+                if (!cn.containsKey(entry.subtitle)) throw new GradleException("缺少音效字幕 $sound")
+            }
+            if (zip.entries().any { it.name ==~ /(?:work|saves|logs|config|annina\/test|annina\/verify)\/.*/ })
+                throw new GradleException("发行包意外包含本地测试文件")
+            if (count < 347) throw new GradleException("打包的结构数量不足 $count")
             logger.lifecycle("发行包验证通过，含 $count 个结构，" + cn.size() + " 个中文键，" + mod.jars.size() + " 个内嵌依赖")
         }
     }

@@ -67,7 +67,13 @@ void main() {
         worldFacePos = WorldFacePos[i];
         faceRay = FaceRay[i];
         Pos = position[i];
-        Enableheight = enableHeight[i];
+        // 旅馆长廊的中心线落在偶数格边界，偏移半个周期将两道金边移到地毯外缘。
+        // 切线来自已旋转的顶面，可同时处理横向走廊和负坐标区块，不影响旧层的平铺相位。
+        if ((enableHeight[i] & 2) != 0) {
+            if (abs(tangent.z) > abs(tangent.x)) worldFacePos = vec2(-worldFacePos.y, worldFacePos.x);
+            worldFacePos.x += 0.5;
+        }
+        Enableheight = enableHeight[i] & 1;
         Depth = depth[i];
         EmitVertex();
     }

@@ -17,7 +17,11 @@ public class DisableJumpMixin {
         PlayerEntity player = MinecraftClient.getInstance().player;
 
         if(player != null) {
-            if(player.isTouchingWater() || player.isCreative() || player.isSpectator() || !SPBRevampedClient.isInBackrooms()) {
+            // 后室仍禁止陆地跳跃，出水绳梯和风井铁梯必须允许持续按住跳跃键攀爬。
+            var beneath = player.getWorld().getBlockState(player.getBlockPos()).getBlock();
+            boolean ladder = beneath instanceof annina.block.custom.FixtureBlock fixture
+                    && fixture.kind() == annina.init.InteriorBlocks.Kind.CLIMB;
+            if(ladder || player.isTouchingWater() || player.isCreative() || player.isSpectator() || !SPBRevampedClient.isInBackrooms()) {
                 instance.jumping = value;
             } else {
                 instance.jumping = false;

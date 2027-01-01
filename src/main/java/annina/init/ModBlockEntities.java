@@ -18,7 +18,11 @@ public class ModBlockEntities {
     public static BlockEntityType<CeilingLightBlockEntity> CEILING_LIGHT_BLOCK_ENTITY;
     public static BlockEntityType<EmergencyLightBlockEntity> EMERGENCY_LIGHT_BLOCK_ENTITY;
 
+    public static BlockEntityType<InteriorLampEntity> INTERIOR_LAMP;
+
     public static void registerAllBlockEntities() {
+        INTERIOR_LAMP = Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(SPBRevamped.MOD_ID, "interior_lamp"),
+                FabricBlockEntityTypeBuilder.create(InteriorLampEntity::new, InteriorBlocks.lamps()).build());
 
         FLUORESCENT_LIGHT_BLOCK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
                 Identifier.of(SPBRevamped.MOD_ID,"fluorescent_light_block_entity"),

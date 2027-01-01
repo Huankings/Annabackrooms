@@ -269,8 +269,12 @@ public class ModBlocks {
                 new BlockItem(block, new Item.Settings()));
     }
 
-    public static void init() {
+    // 只归世界事件管理，既不注册方块物品，也不允许玩家把洪水带到别的维度。
+    public static final Block CAVE_FLOOD = Registry.register(Registries.BLOCK,
+            Identifier.of(SPBRevamped.MOD_ID, "cave_flood"), new annina.block.custom.FloodWaterBlock());
 
+    public static void init() {
+        InteriorBlocks.init();
     }
 
 }

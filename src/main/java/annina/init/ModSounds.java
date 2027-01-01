@@ -106,6 +106,37 @@ public class ModSounds {
 
     public static final SoundEvent SCREECH_SOUNDEVENT_FAR = registerSoundEvent("walker_screech");
 
+    public static final SoundEvent STATION_HUM = registerSoundEvent("station_hum");
+    public static final SoundEvent HOTEL_WHISPER = registerSoundEvent("hotel_whisper");
+    public static final SoundEvent HOUND_GROWL = registerSoundEvent("hound_growl");
+    public static final SoundEvent MOTH_WINGS = registerSoundEvent("moth_wings");
+    public static final SoundEvent STEAM_VENT = registerSoundEvent("steam_vent");
+
+    public static final SoundEvent SURF_TRACE = registerSoundEvent("surf_trace");
+    public static final SoundEvent VALVE_ECHO = registerSoundEvent("valve_echo");
+    public static final SoundEvent BLIND_BREATH = registerSoundEvent("blind_breath");
+    public static final SoundEvent FALSE_STEPS = registerSoundEvent("false_steps");
+    public static final SoundEvent AIR_WHISPER = registerSoundEvent("air_whisper");
+    public static final SoundEvent DEPTH_CRACK = registerSoundEvent("depth_crack");
+    public static final SoundEvent PULSE_ALARM = registerSoundEvent("pulse_alarm");
+    public static final SoundEvent HUNTER_CLICK = registerSoundEvent("hunter_click");
+    public static final SoundEvent LEVIATHAN = registerSoundEvent("leviathan");
+    public static final SoundEvent DRIP_ECHO = registerSoundEvent("drip_echo");
+    public static final SoundEvent COLLAPSE = registerSoundEvent("collapse");
+    public static final SoundEvent FLOOD_RUSH = registerSoundEvent("flood_rush");
+    public static final SoundEvent LIMB_RATTLE = registerSoundEvent("limb_rattle");
+    public static final SoundEvent BORE_QUAKE = registerSoundEvent("bore_quake");
+    public static final SoundEvent TAR_BURST = registerSoundEvent("tar_burst");
+    public static final SoundEvent GUIDE_FLICKER = registerSoundEvent("guide_flicker");
+    public static final SoundEvent RAIN_CAVE = registerSoundEvent("rain_cave");
+
+    public static final java.util.List<SoundEvent> DEEP_SOUNDS = java.util.List.of(
+            SURF_TRACE, VALVE_ECHO, BLIND_BREATH, FALSE_STEPS,
+            AIR_WHISPER, DEPTH_CRACK, PULSE_ALARM, HUNTER_CLICK,
+            LEVIATHAN, DRIP_ECHO, COLLAPSE, FLOOD_RUSH,
+            LIMB_RATTLE, BORE_QUAKE, TAR_BURST, GUIDE_FLICKER,
+            RAIN_CAVE);
+
     private static SoundEvent registerSoundEvent(String name) {
         Identifier id = Identifier.of(SPBRevamped.MOD_ID, name);
         return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));

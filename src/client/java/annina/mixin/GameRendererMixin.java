@@ -36,9 +36,14 @@ public abstract class GameRendererMixin {
     @Inject(method = "renderWorld", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/render/GameRenderer;tiltViewWhenHurt(Lnet/minecraft/client/util/math/MatrixStack;F)V"))
     private void backrooms$cameraRoll(RenderTickCounter counter, CallbackInfo ci, @Local MatrixStack matrices) {
-        if (!SPBRevampedClient.shouldRenderCameraEffect()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return;
+        // 单次门槛换向与普通 VHS 摇镜独立。仅当前第一人称相机过门时插值，不影响旁观他人的镜头。
+        if (client.getCameraEntity() == client.player && client.options.getPerspective() == Perspective.FIRST_PERSON) {
+            float roll = annina.render.DeepAtmosphere.roll(counter.getTickDelta(false));
+            if (roll != 0) matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
+        }
+        if (!SPBRevampedClient.shouldRenderCameraEffect()) return;
         CutsceneManager cutscene = SPBRevampedClient.getCutsceneManager();
         if (cutscene.isPlaying) {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(cutscene.cameraRotZ));

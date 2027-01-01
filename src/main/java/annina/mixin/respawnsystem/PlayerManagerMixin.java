@@ -20,6 +20,14 @@ public abstract class PlayerManagerMixin {
         ServerPlayerEntity player = (ServerPlayerEntity) (Object) this;
         ServerWorld world = player.getServerWorld();
         if (alive || !BackroomsLevels.isInBackrooms(world.getRegistryKey())) return;
+        // 深层的干地也可能是毒气洼地、焦油或贴着猎手的岩架。统一回到干燥入口，旧层保留就地重生。
+        if (BackroomsLevels.getLevel(world).orElse(null) instanceof annina.world.levels.custom.DeepLevel deep) {
+            var base = deep.getSpawnPos();
+            var safe = annina.world.levels.BranchRoutes.safeLanding(world, base, base);
+            cir.setReturnValue(new TeleportTarget(world, safe == null ? base : safe, Vec3d.ZERO,
+                    annina.world.levels.BranchRoutes.entryYaw(world), 0, after));
+            return;
+        }
         Vec3d destination = player.getLastDeathPos()
                 .filter(death -> death.dimension().equals(world.getRegistryKey()) && death.pos().getY() >= 0)
                 // 不在水中、空中或实心墙里重复死亡。无法安全站立时回到本层入口。

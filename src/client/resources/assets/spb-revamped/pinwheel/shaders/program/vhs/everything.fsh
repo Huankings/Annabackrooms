@@ -32,6 +32,8 @@ uniform int blackScreen;
 uniform int TogglePuddles;
 uniform int RenderProfile;
 uniform int HasPoolWater;
+uniform int IsOceanRoom;
+uniform int IsKarst;
 uniform int IsLevel324;
 uniform int HasPoolShadow;
 uniform float GameTime;
@@ -78,6 +80,26 @@ void main() {
 
     int OpaqueMat = int(round(texture(OpaqueMatSampler, texCoord).r));
 
+
+        // 入口地毯水层、洞湖和荧菌河独立采样本帧的透明深度。不能读取池室专用的折射缓冲。
+        // 只对可见水面做屏幕空间反射，性能档跳过昂贵的光线步进。
+        #if defined(BLOCK_REFLECTIONS) && defined(PUDDLES)
+        if (RenderProfile != 2 && (IsOceanRoom != 0 || IsKarst != 0) && transparentDepth < depth
+                && handDepth >= 1.0 && length(transparentViewPos) < 19.0) {
+            vec3 top = viewToWorldSpace(transparentViewPos);
+            bool roomWet = IsOceanRoom != 0 && abs(top.y - 194.02) < .085;
+            bool caveWet = IsKarst != 0 && abs(top.y - 63.89) < .12;
+            if (roomWet || caveWet) {
+                vec2 ripple = texture(NoiseTexture2, top.xz * 0.041 + GameTime * vec2(9.0, 6.0)).rg - .5;
+                vec3 n = normalize(vec3(ripple.x * .03, 1.0, ripple.y * .03));
+                vec4 nView = vec4(worldToViewSpaceDirection(n), 1.0);
+                float grazing = 1.0 - abs(dot(normalize(transparentViewPos), nView.xyz));
+                vec4 reflected = getReflection(color, nView, transparentViewPos, cameraBobOffset, .004,
+                                               DiffuseSampler0, TransparentDepthSampler);
+                color.rgb = mix(color.rgb, clamp(reflected.rgb, 0.0, 1.8), .18 + .61 * grazing);
+            }
+        }
+        #endif
 
 		#ifdef BLOCK_REFLECTIONS
 		if (OpaqueMat == 22) {

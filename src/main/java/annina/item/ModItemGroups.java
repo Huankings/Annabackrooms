@@ -2,6 +2,7 @@ package annina.item;
 
 import annina.SPBRevamped;
 import annina.init.ModBlocks;
+import annina.init.InteriorBlocks;
 import annina.init.ModItems;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.ItemGroup;
@@ -100,6 +101,17 @@ public class ModItemGroups {
                         entries.add(ModBlocks.DOUBLE_SIDED_SHELF);
                         entries.add(ModBlocks.ONE_SIDED_SHELF);
                         entries.add(ModBlocks.PAVEMENT);
+                        entries.add(ModItems.ALMOND_WATER);
+                        entries.add(ModItems.GREEN_ALMOND_WATER);
+                        entries.add(ModItems.PULSE_BEACON);
+                        entries.add(ModItems.DIVE_REEL);
+                        entries.add(ModItems.HAND_WARMER);
+                        entries.add(ModItems.CAVE_BEACON);
+                        entries.add(ModItems.XENON_MARBLE);
+                        entries.add(ModItems.CAVING_SUIT);
+                        entries.add(ModItems.RESPIRATOR);
+                        entries.add(ModItems.FIELD_PACK);
+                        InteriorBlocks.blocks().forEach(entries::add);
 
 
                     }).build());

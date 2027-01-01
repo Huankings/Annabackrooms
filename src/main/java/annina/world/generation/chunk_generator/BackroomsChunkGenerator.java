@@ -42,6 +42,9 @@ public abstract class BackroomsChunkGenerator extends ChunkGenerator {
 
     protected abstract void plan(RoomLayout layout, int x, int z, long seed, int exitRadius);
 
+    /** 有体积地形的层先写基岩、洞室及水体，随后统一放置已按区块裁剪的地标。旧层继续只用模板。 */
+    protected void prepareTerrain(StructureWorldAccess world, Chunk chunk, long seed) {}
+
     protected void finishChunk(StructureWorldAccess world, Chunk chunk, BlockBox bounds) {}
 
     @Override
@@ -54,7 +57,8 @@ public abstract class BackroomsChunkGenerator extends ChunkGenerator {
         int rz = Math.floorDiv(pos.z + regionSize / 2, regionSize) * regionSize * 16;
         var server = world.toServerWorld();
         int radius = SPBRevamped.getExitSpawnRadius(server);
-        long seed = world.getSeed() ^ server.getRegistryKey().getValue().toString().hashCode();
+        long seed = layoutSeed(world.getSeed(), server);
+        prepareTerrain(world, chunk, seed);
         Region key = new Region(rx, rz, seed, radius, server.getServer().getResourceManager());
         List<RoomLayout.Room> rooms = layouts.asMap().computeIfAbsent(key, ignored -> {
             var level = BackroomsLevels.getLevel(server).orElseThrow();
@@ -64,6 +68,11 @@ public abstract class BackroomsChunkGenerator extends ChunkGenerator {
         });
         for (var room : rooms) room.place(world, box);
         finishChunk(world, chunk, box);
+    }
+
+    // 世界生成和游戏线程查询室内房间时共用同一个混种公式，保持已有六层的布局不变。
+    protected static long layoutSeed(long seed, net.minecraft.server.world.ServerWorld world) {
+        return seed ^ world.getRegistryKey().getValue().toString().hashCode();
     }
 
     protected static boolean canHaveExit(int x, int z, int radius) {

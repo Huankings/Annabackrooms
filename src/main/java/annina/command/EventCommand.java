@@ -8,6 +8,9 @@ import annina.cca_stuff.InitializeComponents;
 import annina.cca_stuff.WorldEvents;
 import annina.init.BackroomsLevels;
 import annina.world.events.AbstractEvent;
+import annina.world.events.StationBlackout;
+import annina.world.events.InteriorAmbience;
+import annina.world.levels.custom.InteriorLevel;
 import annina.world.events.infinite_grass.InfiniteGrassAmbience;
 import annina.world.events.generic.lights.LightLevelBlackout;
 import annina.world.events.generic.lights.LightLevelFlicker;
@@ -86,7 +89,7 @@ public class EventCommand {
         RegistryKey<World> registryKey = world.getRegistryKey();
         WorldEvents events = InitializeComponents.EVENTS.get(world);
 
-        if (registryKey == BackroomsLevels.LEVEL0_WORLD_KEY) {
+        if (registryKey == BackroomsLevels.LEVEL3_WORLD_KEY || registryKey == BackroomsLevels.LEVEL0_WORLD_KEY) {
             LightLevelFlicker flicker = new LightLevelFlicker();
             setEvent(events, world, flicker);
             return 1;
@@ -112,7 +115,10 @@ public class EventCommand {
         RegistryKey<World> registryKey = world.getRegistryKey();
         WorldEvents events = InitializeComponents.EVENTS.get(world);
 
-        if (registryKey == BackroomsLevels.LEVEL0_WORLD_KEY) {
+        if (registryKey == BackroomsLevels.LEVEL3_WORLD_KEY) {
+            setEvent(events, world, new StationBlackout());
+            return 1;
+        } else if (registryKey == BackroomsLevels.LEVEL0_WORLD_KEY) {
             LightLevelBlackout blackout = new LightLevelBlackout();
             setEvent(events, world, blackout);
 
@@ -160,7 +166,10 @@ public class EventCommand {
         RegistryKey<World> registryKey = world.getRegistryKey();
         WorldEvents events = InitializeComponents.EVENTS.get(world);
 
-        if (registryKey == BackroomsLevels.POOLROOMS_WORLD_KEY) {
+        if (BackroomsLevels.getLevel(world).orElse(null) instanceof InteriorLevel) {
+            setEvent(events, world, new InteriorAmbience());
+            return 1;
+        } else if (registryKey == BackroomsLevels.POOLROOMS_WORLD_KEY) {
             PoolroomsAmbience ambience = new PoolroomsAmbience();
             setEvent(events, world, ambience);
             return 1;

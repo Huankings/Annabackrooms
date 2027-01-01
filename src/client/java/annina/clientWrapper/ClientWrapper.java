@@ -70,7 +70,7 @@ import static annina.block.custom.ThinFluorescentLightBlock.FACING;
 public class ClientWrapper {
     private static net.minecraft.client.sound.SoundInstance GlitchAmbience, DeepAmbience, WaterPipeAmbience,
             GasPipeAmbience, WarpAmbience, PoolroomsNoonAmbience, PoolroomsSunsetAmbience, SmilerAmbience,
-            WindAmbience, WindTunnelAmbience;
+            WindAmbience, WindTunnelAmbience, interiorAmbience;
     private static final java.util.Map<SkinWalkerEntity, SkinWalkerChaseSoundInstance> chases = new java.util.IdentityHashMap<>();
     private static final java.util.Map<net.minecraft.block.entity.BlockEntity, Lights> lamps = new java.util.IdentityHashMap<>();
     private static final java.util.Random rng = new java.util.Random();
@@ -115,16 +115,17 @@ public class ClientWrapper {
         chases.values().forEach(manager::stop);
         chases.clear();
         for (var sound : new net.minecraft.client.sound.SoundInstance[]{GlitchAmbience, DeepAmbience, WaterPipeAmbience,
-                GasPipeAmbience, WarpAmbience, PoolroomsNoonAmbience, PoolroomsSunsetAmbience, SmilerAmbience, WindAmbience, WindTunnelAmbience})
+                interiorAmbience, GasPipeAmbience, WarpAmbience, PoolroomsNoonAmbience, PoolroomsSunsetAmbience, SmilerAmbience, WindAmbience, WindTunnelAmbience})
             if (sound != null) manager.stop(sound);
         GlitchAmbience = DeepAmbience = WaterPipeAmbience = GasPipeAmbience = WarpAmbience = PoolroomsNoonAmbience =
-                PoolroomsSunsetAmbience = SmilerAmbience = WindAmbience = WindTunnelAmbience = null;
+                PoolroomsSunsetAmbience = SmilerAmbience = WindAmbience = WindTunnelAmbience = interiorAmbience = null;
     }
 
     public static void init() {
         annina.block.entity.LightHooks.remove = ClientWrapper::removeLamp;
         annina.block.entity.LightHooks.tick = (world, pos, state, lamp) -> {
             switch (lamp) {
+                case annina.block.entity.InteriorLampEntity block -> tickInteriorLight(world, pos, state, block);
                 case EmergencyLightBlockEntity block -> tickEmergencyLight(world, pos, state, block);
                 case FluorescentLightBlockEntity block -> doClientSideTick(world, pos, state, block);
                 case ThinFluorescentLightBlockEntity block -> doClientSideThinFluorescentsTick(world, pos, state, rng, pos.toCenterPos(), block);
@@ -143,6 +144,54 @@ public class ClientWrapper {
                 default -> {}
             }
         };
+    }
+
+    private static void tickInteriorLight(World world, BlockPos pos, BlockState state,
+                                          annina.block.entity.InteriorLampEntity lamp) {
+        var client = MinecraftClient.getInstance();
+        // 同一盏灯只持有一个 Veil 句柄。远处、断电、换层及关闭滤镜时立即释放，保留原版光照作后备。
+        if (client.player == null || client.world != world || !SPBRevampedClient.shouldRenderCameraEffect()
+                || !state.get(annina.block.custom.InteriorLampBlock.LIT)
+                || !pos.isWithinDistance(client.player.getPos(), Math.min(30, ConfigStuff.getLightRenderDistance()))) {
+            removeLamp(lamp);
+            return;
+        }
+        var data = lightFor(lamp);
+        if (data.pointLight != null) return;
+        if (world.getRegistryKey() == BackroomsLevels.LEVEL8_WORLD_KEY) {
+            // 只给间隔摆放的晶簇和营地灯分配点光源。菌盖、石手和滴石仍由区块网格批量绘制。
+            var id = net.minecraft.registry.Registries.BLOCK.getId(state.getBlock()).getPath();
+            int rgb = switch (id) {
+                case "grotto_blue" -> 0x36deff;
+                case "grotto_red" -> 0xff304a;
+                case "grotto_lilac" -> 0xd979ff;
+                case "grotto_jade" -> 0x9aff71;
+                case "grotto_ice" -> 0x81beff;
+                case "grotto_orange" -> 0xff932a;
+                default -> 0xffc475;
+            };
+            boolean camp = id.endsWith("amber") || id.endsWith("orange");
+            var center = pos.toCenterPos();
+            data.pointLight = new PointLight();
+            VeilRenderSystem.renderer().getLightRenderer().addLight(data.pointLight
+                    .setPosition(center.x, center.y + (camp ? .19 : .45), center.z)
+                    .setRadius(camp ? 9 : 7.8f)
+                    .setColor((rgb >> 16) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f)
+                    .setBrightness(camp ? 1.62f : 2.28f));
+            return;
+        }
+        boolean office = world.getRegistryKey() == BackroomsLevels.LEVEL4_WORLD_KEY;
+        boolean hotel = world.getRegistryKey() == BackroomsLevels.LEVEL5_WORLD_KEY;
+        boolean wall = state.isOf(annina.init.InteriorBlocks.fixture("wall_sconce"));
+        boolean steam = state.isOf(annina.init.InteriorBlocks.fixture("steam_lamp"));
+        Vec3d center = pos.toCenterPos();
+        if (wall) center = center.add(Vec3d.of(state.get(annina.block.custom.FixtureBlock.FACING).getVector()).multiply(.25));
+        data.pointLight = new PointLight();
+        VeilRenderSystem.renderer().getLightRenderer().addLight(data.pointLight
+                .setPosition(center.x, center.y - (wall ? 0 : .28), center.z)
+                .setRadius(wall ? 4.3f : office ? 7.3f : 6.6f)
+                .setColor(office ? .87f : 1f, hotel ? (steam ? .51f : .72f) : .96f, hotel ? (steam ? .29f : .4f) : office ? 1f : .79f)
+                .setBrightness(office ? .58f : wall ? .52f : 1f));
     }
 
     public static void skinWalkerPlayStepSound(ServerLimb limb) {
@@ -268,7 +317,9 @@ public class ClientWrapper {
 
                 if (ModKeyBinds.toggleFlashlight.wasPressed() && !SPBRevampedClient.getCutsceneManager().isPlaying && !SPBRevampedClient.getCutsceneManager().blackScreen.isBlackScreen && !playerComponent.hasBeenCaptured() && !playerComponent.isBeingCaptured()) {
                     playerComponent.player.playSound(ModSounds.FLASHLIGHT_CLICK, 0.5f, 1);
-                    if (level.allowsTorch().value()) {
+                    if (!playerComponent.exploration.canSwitchOn()) {
+                        playerComponent.player.sendMessage(net.minecraft.text.Text.translatable("spb-revamped.deep.discharged"), true);
+                    } else if (level.allowsTorch().value()) {
                         playerComponent.setFlashLightOn(!playerComponent.isFlashLightOn());
                         HelpfulHintManager.disableFlashlightHint();
 
@@ -302,6 +353,13 @@ public class ClientWrapper {
             ////AMBIENCE////
             RegistryKey<World> levelKey = playerComponent.player.getWorld().getRegistryKey();
 
+            // 从资源重载恢复后才补开声音。静音或设备不可用时至多每秒尝试一次。
+            if ((levelKey == BackroomsLevels.LEVEL3_WORLD_KEY || levelKey == BackroomsLevels.LEVEL4_WORLD_KEY
+                    || levelKey == BackroomsLevels.LEVEL5_WORLD_KEY) && client.player.age % 20 == 0
+                    && client.player.isAlive() && !soundManager.isPlaying(interiorAmbience)) {
+                interiorAmbience = new annina.sounds.InteriorLoopSound(client.player);
+                soundManager.play(interiorAmbience);
+            }
             if ((levelKey == BackroomsLevels.LEVEL1_WORLD_KEY || levelKey == BackroomsLevels.LEVEL2_WORLD_KEY) && !soundManager.isPlaying(DeepAmbience)) {
                 DeepAmbience = new AmbientSoundInstance(playerComponent.player);
                 soundManager.play(DeepAmbience);
