@@ -110,7 +110,11 @@ public class BackroomsLevels {
     }
 
     public static boolean isInBackrooms(RegistryKey<World> world){
-        return BACKROOMS_LEVELS.stream().anyMatch(level -> level.getWorldKey().equals(world) && !(level instanceof WorldRepresentingBackroomsLevel));
+        // 视角读取可能在同一帧内反复调用。直接查已登记层级，避免每次创建流，也不把主世界占位层算入后室。
+        for (BackroomsLevel level : BACKROOMS_LEVELS) {
+            if (level.getWorldKey().equals(world) && !(level instanceof WorldRepresentingBackroomsLevel)) return true;
+        }
+        return false;
     }
 
     public static Vec3d getCurrentLevelsOrigin(RegistryKey<World> world) {

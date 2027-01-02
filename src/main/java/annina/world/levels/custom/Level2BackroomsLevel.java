@@ -27,7 +27,7 @@ public class Level2BackroomsLevel extends BackroomsLevel {
             int exitRadius = SPBRevamped.getExitSpawnRadius(world);
 
             if (from instanceof Level2BackroomsLevel && Math.abs(playerComponent.player.getPos().getZ()) >= exitRadius) {
-                return groupTransition(world, this::getPoolRoomsTransition);
+                return groupTransition(playerComponent, this::getPoolRoomsTransition);
             }
 
             return List.of();

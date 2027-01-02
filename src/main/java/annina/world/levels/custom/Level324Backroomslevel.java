@@ -51,7 +51,7 @@ public class Level324Backroomslevel extends BackroomsLevel implements BackroomsL
             if (from instanceof Level324Backroomslevel &&
                     hasGrassBeneath(playerComponent) &&
                     playerComponent.player.getPos().squaredDistanceTo(new Vec3d(0, 65, 0)) >= (long) (exitRadius / 3) * (exitRadius / 3) ) {
-                return groupTransition(world, this::getInfiniteFieldsTransition);
+                return groupTransition(playerComponent, this::getInfiniteFieldsTransition);
             }
 
             return List.of();
@@ -62,7 +62,7 @@ public class Level324Backroomslevel extends BackroomsLevel implements BackroomsL
                 Vec2f position = new Vec2f((float) playerComponent.player.getX(), (float) playerComponent.player.getZ());
                 for (Vec2f vec2f : PUDDLES) {
                     if (vec2f.distanceSquared(position) < 4) {
-                        return groupTransition(world, this::getPoolRoomsTransition);
+                        return groupTransition(playerComponent, this::getPoolRoomsTransition);
                     }
                 }
             }

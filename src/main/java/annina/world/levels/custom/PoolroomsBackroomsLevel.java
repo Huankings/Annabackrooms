@@ -75,7 +75,7 @@ public class PoolroomsBackroomsLevel extends BackroomsLevel {
 
         this.registerTransition((world, playerComponent, from) -> {
             if (from instanceof PoolroomsBackroomsLevel && playerComponent.player.getWorld().getLightLevel(playerComponent.player.getBlockPos()) == 0 && playerComponent.player.getPos().y < 60 && playerComponent.player.getPos().y > 52) {
-                return groupTransition(world, this::getInfiniteFieldTransition);
+                return groupTransition(playerComponent, this::getInfiniteFieldTransition);
             }
 
             return List.of();

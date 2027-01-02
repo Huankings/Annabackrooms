@@ -31,7 +31,7 @@ public class InfiniteGrassBackroomsLevel extends BackroomsLevel {
 
         this.registerTransition((world, playerComponent, from) -> {
             if (from instanceof InfiniteGrassBackroomsLevel && playerComponent.player.getPos().y > 57.5 && playerComponent.player.isOnGround()) {
-                return groupTransition(world, this::getOverworldTransition);
+                return groupTransition(playerComponent, this::getOverworldTransition);
             }
 
             return List.of();

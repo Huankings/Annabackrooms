@@ -242,9 +242,10 @@ public class WorldEvents implements AutoSyncedComponent, ServerTickingComponent 
         state.setHasBeenCaptured(true);
         state.setShouldBeMuted(true);
         state.sync();
+        // 此时世界已持有真实替身。先把特殊存活授权发给本人，避免切到旁观的瞬间放开列表和视角。
+        InitializeComponents.MOOD.get(target).sync();
         target.changeGameMode(GameMode.SPECTATOR);
         target.setCameraEntity(walker);
-        InitializeComponents.MOOD.get(target).sync();
         return true;
     }
 

@@ -64,13 +64,15 @@ public final class BranchRoutes {
         if (!trigger.isAlive() || trigger.isSpectator() || state.hasBeenCaptured()
                 || state.currentTransition != null || !trigger.canInteractWithBlockAt(pos, 1.0)) return;
 
-        // 有人已触发旧主线时不能让后来的点击覆盖该队的目标；同一游戏线程上检查、快照、分发连续执行。
-        if (world.getPlayers().stream().anyMatch(p -> p.isAlive() && InitializeComponents.PLAYER.get(p).currentTransition != null)) {
+        // 只检查本次同行范围内的冲突。分散探索的两队可同时使用不同出口，近处已开始的过场仍优先。
+        if (world.getPlayers().stream().anyMatch(p -> p.isAlive()
+                && BackroomsLevel.withinTransitionRange(trigger.getPos(), p.getPos())
+                && InitializeComponents.PLAYER.get(p).currentTransition != null)) {
             trigger.sendMessage(Text.translatable("spb-revamped.door.busy"), true);
             return;
         }
         Vec3d landing = to == LEVEL2_BACKROOMS_LEVEL ? returnPoint(SPBRevamped.getExitSpawnRadius(world)) : to.getSpawnPos();
-        state.beginTransitions(from.groupTransition(world, member -> new BackroomsLevel.LevelTransition(DURATION,
+        state.beginTransitions(from.groupTransition(state, member -> new BackroomsLevel.LevelTransition(DURATION,
                 (transfer, tick) -> {
                     if (member.player instanceof ServerPlayerEntity player) {
                         if (tick == DURATION) {

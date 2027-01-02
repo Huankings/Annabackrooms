@@ -2,6 +2,7 @@ package annina;
 
 import annina.cca_stuff.InitializeComponents;
 
+import annina.command.BackroomsViewCommand;
 import annina.command.EventCommand;
 import annina.command.GimmeMyInventoryBack;
 import annina.command.LevelCommand;
@@ -68,6 +69,7 @@ public class SPBRevamped implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(GimmeMyInventoryBack::register);
         CommandRegistrationCallback.EVENT.register(SkinwalkerCommand::register);
         CommandRegistrationCallback.EVENT.register(MoodCommand::register);
+        CommandRegistrationCallback.EVENT.register(BackroomsViewCommand::register);
 
         PrAnCommonClass.init();
 

@@ -23,6 +23,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public abstract class BackroomsLevel {
+    /** 自然出口和主动门的同行半径（格）。以触发玩家为球心，包含边界，与第 2 层出口的生成半径无关。 */
+    public static final double GROUP_TRANSITION_RADIUS = 6.0;
+
     private final String levelId;
     private final String modId;
     private final RoomCount roomCount;
@@ -126,7 +129,7 @@ public abstract class BackroomsLevel {
     }
 
     public List<LevelTransition> checkForTransition(PlayerComponent playerComponent, World world) {
-        // 跨维度只由服务器判定。每条规则只求值一次，防止重复创建全队传送任务。
+        // 跨维度只由服务器判定。每条规则只求值一次，防止重复创建同行玩家的传送任务。
         if (world.isClient() || !playerComponent.player.isAlive()) return List.of();
         for (LevelTransitionCriteriaCallback rule : transitions.values()) {
             List<LevelTransition> group = rule.predicate(world, playerComponent, this);
@@ -135,14 +138,19 @@ public abstract class BackroomsLevel {
         return List.of();
     }
 
-    protected List<LevelTransition> groupTransition(World world, Function<PlayerComponent, LevelTransition> factory) {
-        // 用同一时刻、同一维度的玩家快照，保留每个人独立的目标和过场计时。
+    static boolean withinTransitionRange(Vec3d origin, Vec3d position) {
+        // 按脚底的真实三维坐标比较，楼上、楼下也要计入高度差，不取整到方块或区块。
+        return origin.squaredDistanceTo(position) <= GROUP_TRANSITION_RADIUS * GROUP_TRANSITION_RADIUS;
+    }
+
+    protected List<LevelTransition> groupTransition(PlayerComponent trigger, Function<PlayerComponent, LevelTransition> factory) {
+        // 触发时只以本人为中心选一次人，不沿队友接力扩散，也不在黑屏或坠落时重新增减成员。
+        Vec3d origin = trigger.player.getPos();
         List<LevelTransition> result = new ArrayList<>();
-        for (var player : world.getPlayers()) {
-            if (player.isAlive()) {
-                PlayerComponent component = InitializeComponents.PLAYER.get(player);
-                if (component.currentTransition == null) result.add(factory.apply(component));
-            }
+        for (var player : trigger.player.getWorld().getPlayers()) {
+            if (!player.isAlive() || !withinTransitionRange(origin, player.getPos())) continue;
+            PlayerComponent component = InitializeComponents.PLAYER.get(player);
+            if (component.currentTransition == null) result.add(factory.apply(component));
         }
         return result;
     }

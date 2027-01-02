@@ -48,14 +48,14 @@ public class Level0BackroomsLevel extends BackroomsLevel implements BackroomsLev
 
         this.registerTransition((world, trigger, level) -> {
             if (trigger.player.getY() > 11 || !trigger.player.isOnGround()) return List.of();
-            return groupTransition(world, player -> getLevel1Transition(player, trigger));
+            return groupTransition(trigger, player -> getLevel1Transition(player, trigger));
         }, "level0->level1");
     }
 
     private LevelTransition getLevel1Transition(PlayerComponent component, PlayerComponent trigger) {
         BackroomsLevel target = BackroomsLevels.LEVEL1_BACKROOMS_LEVEL;
         Vec3d destination = target.getSpawnPos();
-        // 楼梯上下半段的坐标一一对应。远处队友从下一层入口落地，避免按其原高度传入天花板。
+        // 同行者中只有同区块且已下到楼梯底部的玩家映射原坐标，其余人使用下一层的安全入口。
         if (component.player.getChunkPos().equals(trigger.player.getChunkPos()) && component.player.getY() <= 11) {
             var chunk = component.player.getChunkPos();
             destination = component.player.getPos().add(-chunk.getStartX(), 15, -chunk.getStartZ());

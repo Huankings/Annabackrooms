@@ -2,6 +2,8 @@ package annina.mixin.hudandresolution;
 
 import annina.SPBRevampedClient;
 import annina.compat.modmenu.ConfigStuff;
+import annina.mood.PlayerLifeState;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import annina.util.TickTimer;
 import annina.util.Timer;
 import foundry.veil.api.client.util.Easings;
@@ -22,6 +24,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(InGameHud.class)
 public class InGameHudMixin {
 
+    // 只让原版玩家列表走“未按下”分支，连进层前一直按住的列表也会关闭。
+    // 不改键位或网络玩家列表，聊天补全、皮肤查询和其他界面的 Tab 功能仍按原版处理。
+    @ModifyExpressionValue(method = "renderPlayerList(Lnet/minecraft/client/gui/DrawContext;Lnet/minecraft/client/render/RenderTickCounter;)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/KeyBinding;isPressed()Z"))
+    private boolean annina$hidePlayerList(boolean pressed) {
+        return pressed && !PlayerLifeState.restrictsView(MinecraftClient.getInstance().player);
+    }
 
     @Unique private final Timer hotbarSlideTimer = new Timer(500, Easings.Easing.easeInCirc, Easings.Easing.easeOutCirc);
     @Unique private int selected = -1;

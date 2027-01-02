@@ -121,10 +121,14 @@ public final class AnninaEntityCheck {
             input.putBoolean(flag, true);
         var state = new PlayerComponent(null);
         state.readFromNbt(input, null);
+        check(!state.isViewExempt(), "old saves have no view exemption");
+        input.putBoolean("viewExempt", true);
+        state.readFromNbt(input, null);
         check(state.getTeleportingTimer() == -1 && !state.isDoingCutscene() && !state.shouldNoClip() && state.isShouldRender(), "rejoin temporary flags");
         check(state.getPrevGameMode() == GameMode.ADVENTURE && state.hasBeenCaptured() && state.shouldBeMuted(), "emergency release data");
         var saved = new NbtCompound();
         state.writeToNbt(saved, null);
+        check(saved.getBoolean("viewExempt") && state.isViewExempt(), "view exemption persists");
         check(saved.get("savedInventory").equals(inventory) && saved.getInt("savedSelectedSlot") == 8, "inventory NBT");
         check(saved.getInt("expeditionKits") == 3 && !saved.contains("caveLight")
                 && state.exploration.canSwitchOn(), "deep rejoin and kit persistence");
@@ -141,6 +145,14 @@ public final class AnninaEntityCheck {
             buf.readerIndex(0);
             client.applySyncPacket(buf);
             check(client.getStamina() == 120 && client.getTeleportingTimer() == 45 && client.hasBeenCaptured(), "sync roundtrip");
+            // 在没有真实实体的测试环境中，状态与接收人均为 null，模拟发给组件所有者的包。
+            check(client.isViewExempt(), "view exemption sync");
+            input.remove("viewExempt");
+            state.readFromNbt(input, null);
+            buf.clear();
+            state.writeSyncPacket(buf, null);
+            client.applySyncPacket(buf);
+            check(!client.isViewExempt(), "revoked view exemption does not survive resync");
         } finally {
             buf.release();
         }

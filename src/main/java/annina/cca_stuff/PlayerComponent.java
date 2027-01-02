@@ -48,6 +48,8 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
     // 使用原版的槽位编号，完整保留主栏、装备、副手及 1.21 数据组件。空背包和没有备份是两种状态。
     private NbtList savedInventory;
     private int savedSelectedSlot;
+    // 管理员为单个玩家设置的视角和列表豁免。随玩家存档及死亡重生保留，独立于临时存活授权。
+    private boolean viewExempt;
     private int serverGlitchTicks;
     private final Random random = new Random();
 
@@ -137,6 +139,17 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
         if (player.getWorld().isClient || savedInventory != null) return;
         savedInventory = player.getInventory().writeNbt(new NbtList());
         savedSelectedSlot = player.getInventory().selectedSlot;
+    }
+
+    public boolean isViewExempt() {
+        return viewExempt;
+    }
+
+    /** 仅由服务端的管理命令写入，立即同步给本人，不能通过客户端的通用布尔包自行开启。 */
+    public void setViewExempt(boolean exempt) {
+        if (!(player instanceof ServerPlayerEntity server) || viewExempt == exempt) return;
+        viewExempt = exempt;
+        InitializeComponents.PLAYER.syncWith(server, (ComponentProvider) server);
     }
 
     public boolean loadPlayerSavedInventory() {
@@ -339,6 +352,8 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
     }
 
     private void readState(NbtCompound tag) {
+        // 旧存档、未授权玩家以及撤销豁免后收到的包都没有该键，必须清掉旧值。
+        viewExempt = tag.getBoolean("viewExempt");
         this.stamina = tag.contains("stamina") ? tag.getInt("stamina") : 300;
         this.tired = tag.getBoolean("tired");
         this.flashLightOn = tag.getBoolean("flashLightOn");
@@ -375,6 +390,7 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
     @Override
     public void writeToNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registries) {
         writeState(tag);
+        if (viewExempt) tag.putBoolean("viewExempt", true);
         exploration.writePersistent(tag);
         if (savedInventory != null) {
             tag.put("savedInventory", savedInventory.copy());
@@ -388,6 +404,8 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
         // 不将入场备份投递给其他玩家，也不在每次体力同步时序列化背包。
         NbtCompound tag = new NbtCompound();
         writeState(tag);
+        // 其他玩家追踪本实体时也会收到体力和手电状态，不向他们发送本人的管理豁免。
+        if (viewExempt && recipient == player) tag.putBoolean("viewExempt", true);
         buf.writeNbt(tag);
     }
 
@@ -464,7 +482,7 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
         if (backroomsLevel.isPresent()) {
             BackroomsLevel level = backroomsLevel.get();
 
-            // 触发条件由一个玩家满足，倒计时和回调由所有同层玩家各自持有。
+            // 单人满足出口条件后，只有触发者和当时在同行半径内的队友持有各自的倒计时和回调。
             if (currentTransition == null && player.isAlive() && !hasBeenCaptured) {
                 if (level instanceof InteriorLevel) exposure.tick((ServerPlayerEntity) player);
                 if (level instanceof annina.world.levels.custom.DeepLevel)
