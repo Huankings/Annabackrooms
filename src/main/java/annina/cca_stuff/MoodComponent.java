@@ -4,6 +4,7 @@ import annina.init.BackroomsLevels;
 import annina.init.ModDamageTypes;
 import annina.mood.MoodRules;
 import annina.mood.PlayerLifeState;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.player.PlayerEntity;
@@ -12,6 +13,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import org.ladysnake.cca.api.v3.component.ComponentProvider;
@@ -134,7 +136,15 @@ public final class MoodComponent implements AutoSyncedComponent {
         try {
             // 先解除旁观镜头和语音限制，原版死亡结算才能使用玩家被捕获之前的模式。
             InitializeComponents.EVENTS.get(server.getWorld()).releaseIfCaptured(server);
-            server.kill();
+            // 沿用原版 kill() 的伤害类型和伤害量，保留绕过无敌与不死图腾的规则。
+            // 只为本次理智耗尽指定死因，避免近期攻击者改变提示，也不影响 /kill 的共享伤害源。
+            DamageSource breakdown = new DamageSource(server.getDamageSources().genericKill().getTypeRegistryEntry()) {
+                @Override
+                public Text getDeathMessage(LivingEntity victim) {
+                    return Text.translatable("death.attack.spb.mental_breakdown", victim.getDisplayName());
+                }
+            };
+            server.damage(breakdown, Float.MAX_VALUE);
         } finally {
             killing = false;
         }

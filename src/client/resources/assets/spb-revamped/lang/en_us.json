@@ -115,6 +115,7 @@
   "death.attack.acid": "%1$s burned in Acid!",
   "death.attack.smiler": "%1$s was killed by a Smiler!",
   "death.attack.skin_walker": "%1$s was killed by a Skin Walker!",
+  "death.attack.spb.mental_breakdown": "%s died from a mental breakdown",
   "spb-revamped.keybinds": "SPB-Revamped",
   "key.spb-revamped.toggle_flashlight": "Toggle Flashlight",
   "key.spb-revamped.toggle_event": "Toggle Event",

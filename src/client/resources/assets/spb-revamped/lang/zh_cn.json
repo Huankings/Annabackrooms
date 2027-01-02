@@ -107,6 +107,7 @@
   "death.attack.acid": "%1$s 在酸液中烧死了！",
   "death.attack.smiler": "%1$s 被笑魇杀害！",
   "death.attack.skin_walker": "%1$s 被窃皮者杀害！",
+  "death.attack.spb.mental_breakdown": "%s死于精神崩溃",
   "spb-revamped.keybinds": "SPB重制版",
   "key.spb-revamped.toggle_flashlight": "切换手电筒",
   "key.spb-revamped.toggle_event": "切换事件",
