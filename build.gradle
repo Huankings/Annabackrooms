@@ -53,6 +53,8 @@ dependencies {
     testImplementation "junit:junit:4.13.2"
     // 可选兼容层只在编译时使用，测试目录不携带 Sound Physics。
     modCompileOnly files("libs/sound-physics-remastered-fabric-1.21.1-1.4.15.jar")
+    // 3D 皮肤层 1.10.1 的 Fabric 1.21.1 构件。按版本 ID 区分同名的跨版本发行包，不内嵌也不强制安装。
+    modClientCompileOnly "maven.modrinth:3dskinlayers:bb8Z5elg"
     modImplementation "net.fabricmc:fabric-loader:$loader_version"
     modImplementation "net.fabricmc.fabric-api:fabric-api:$fabric_version"
     ['base', 'entity', 'world'].each { part ->
@@ -165,6 +167,11 @@ tasks.register('checkDistribution') {
             }
             requireFile("ANNINA-BACKROOMS-CREDITS.txt")
             requireFile(mod.accessWidener)
+            // 发行包要带窃皮者的兼容代码，但不能把玩家自己的 3D 皮肤层变成必装或重复打包。
+            requireFile("annina/entity/client/appearance/SkinWalkerSkinLayers.class")
+            if (mod.depends.containsKey("skinlayers3d") || zip.entries().any {
+                it.name.startsWith("dev/tr7zw/skinlayers/") || it.name ==~ /META-INF\/jars\/.*(3dskinlayers|skinlayers3d).*\.jar/
+            }) throw new GradleException('3D 皮肤层应为客户端可选模组')
             if (!mod.custom['cardinal-components'].contains('spb-revamped:mood')) throw new GradleException('未声明理智组件')
             ['mood_happy','mood_mid','mood_depressive','arrow_up','arrow_down'].each { name ->
                 def icon = "$assets/textures/gui/sprites/hud/${name}.png"

@@ -2,7 +2,9 @@ package annina.entity.client.renderer;
 
 import annina.entity.client.appearance.SkinWalkerAppearance;
 import annina.entity.client.appearance.SkinWalkerEmfCompat;
+import annina.entity.client.appearance.SkinWalkerSkinLayers;
 import annina.entity.custom.SkinWalkerEntity;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -18,7 +20,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-/** 在同一个窃皮者实体上渲染玩家骨架。不会生成假玩家，也不会二次进入实体调度器破坏 EMF/ETF 上下文。 */
+/** 在窃皮者本身上渲染玩家骨架。不往世界添加玩家，也不二次进入实体调度器破坏 EMF/ETF 上下文。 */
 final class SkinWalkerDisguiseRenderer extends LivingEntityRenderer<SkinWalkerEntity, PlayerEntityModel<SkinWalkerEntity>> {
     /** 对齐 1.21.1 PlayerEntityRenderer.scale 的玩家缩放，须在标准 scale 阶段使用。 */
     private static final float PLAYER_SCALE = 0.9375f;
@@ -26,6 +28,7 @@ final class SkinWalkerDisguiseRenderer extends LivingEntityRenderer<SkinWalkerEn
     private static final double SNEAK_OFFSET = -2.0 / 16.0;
 
     private final SkinWalkerEmfCompat emf;
+    private final SkinWalkerSkinLayers skinLayers;
     private SkinTextures textures;
 
     SkinWalkerDisguiseRenderer(EntityRendererFactory.Context context, boolean slim) {
@@ -37,6 +40,10 @@ final class SkinWalkerDisguiseRenderer extends LivingEntityRenderer<SkinWalkerEn
         emf = SkinWalkerEmfCompat.inspect(model);
         addFeature(new HeldItemFeatureRenderer<>(this, context.getHeldItemRenderer()));
         addFeature(new SkinWalkerCapeFeatureRenderer(this, root.getChild("cloak"), emf.cape()));
+        // 与粗、细手臂模型分别绑定。只在客户端确实安装了此模组时才解析其接口。
+        skinLayers = FabricLoader.getInstance().isModLoaded("skinlayers3d")
+                ? SkinWalkerSkinLayers.create(this, slim) : null;
+        if (skinLayers != null) addFeature(skinLayers);
     }
 
     static Vec3d positionOffset(SkinWalkerEntity entity) {
@@ -64,10 +71,13 @@ final class SkinWalkerDisguiseRenderer extends LivingEntityRenderer<SkinWalkerEn
                 ? BipedEntityModel.ArmPose.EMPTY : BipedEntityModel.ArmPose.ITEM;
         textures = skin;
         try {
+            // 原版外层开关已按本次伪装设置完毕。只有网格就绪时才允许替换相应的平面部件。
+            if (skinLayers != null) skinLayers.prepare(entity, skin);
             // 保留原版 limbAnimator、落地、头身转向、挥手及 feature 阶段，让动作包接管整套玩家动作。
             super.render(entity, yaw, delta, matrices, buffers, light);
         } finally {
             textures = null;
+            if (skinLayers != null) skinLayers.finish();
         }
     }
 

@@ -115,6 +115,8 @@ Copy-Item -LiteralPath $release[0].FullName -Destination $installed[0].FullName 
 
 第 0 层的窃皮者在伪装期间使用玩家模型，按被抓者的皮肤类型、主手和外层开关显示。客户端能取得披风且玩家开启了披风显示时，披风跟随替身运动。可选用 Entity Model Features 3.0.7、Entity Texture Features 7.0.6 和 FA+Player v1.1。没有玩家动作包时使用原版骨架与披风运动。暴露和真身阶段继续使用原 GeckoLib 动画和四足 IK。联机调试见[多人测试流程](MULTIPLAYER_TEST.md)。
 
+客户端安装 **3D 皮肤层（3D Skin Layers）1.10.1** 后，伪装体会显示立体帽子、外套、双袖和裤腿。开启或关闭该模组的兼容模式均可，也支持万用皮肤补丁（CustomSkinLoader）14.27 返回的皮肤。立体效果按本机的部位设置及相机到窃皮者的距离计算。被抓者关闭的部位保持隐藏。超出距离、纹理尚未就绪、皮肤不符合该版本的 64×64 网格要求或未安装该模组时，使用原版平面外层。服务端无需安装皮肤模组。
+
 调整平衡请查看 [MoodConstants](src/main/java/annina/mood/MoodConstants.java)，抖动参数在 [MoodWarningShake](src/client/java/annina/render/gui/MoodWarningShake.java)。表情和箭头来源见[署名文件](src/main/resources/ANNINA-BACKROOMS-CREDITS.txt)。
 
 ## 第 3 至 5 层支线

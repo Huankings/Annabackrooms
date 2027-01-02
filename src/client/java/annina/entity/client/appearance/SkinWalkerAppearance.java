@@ -37,6 +37,8 @@ public final class SkinWalkerAppearance {
     private CompletableFuture<SkinTextures> request;
     private long retryAfter;
     private SkinTextures textures;
+    /** 仅在近距离启用 3D 皮肤层时创建。随伪装身份、资源重载或离开世界一起失效。 */
+    private SkinWalkerSkinLayers.SkinView skinView;
     private Vec3d previousCape;
     private Vec3d cape;
     private float previousStride;
@@ -61,7 +63,15 @@ public final class SkinWalkerAppearance {
     public static void clear() { ACTIVE.clear(); }
     public static void remove(SkinWalkerEntity walker) { ACTIVE.remove(walker); }
 
+    static SkinWalkerSkinLayers.SkinView skinView(SkinWalkerEntity walker) {
+        SkinWalkerAppearance state = of(walker);
+        if (state.skinView == null) state.skinView = new SkinWalkerSkinLayers.SkinView(walker);
+        return state.skinView;
+    }
+
     public SkinTextures resolve(SkinWalkerEntity walker) {
+        // 撕裂动画仍需原皮肤和臂型，但不再需要六份立体网格，不能一直持有到真身消失。
+        if (!walker.component.disguised()) skinView = null;
         MinecraftClient client = MinecraftClient.getInstance();
         var network = client.getNetworkHandler();
         var entry = network == null ? null : network.getPlayerListEntry(identity);
