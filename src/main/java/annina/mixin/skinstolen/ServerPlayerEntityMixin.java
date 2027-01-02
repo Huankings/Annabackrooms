@@ -23,7 +23,10 @@ public abstract class ServerPlayerEntityMixin {
         state.cancelTransition();
         state.setShouldNoClip(false);
         state.setDoingCutscene(false);
-        InitializeComponents.EVENTS.get(player.getWorld()).releaseIfCaptured(player);
+        var mood = InitializeComponents.MOOD.get(player);
+        mood.clearTransient();
+        // 捕获结束自带一次校准。普通调试玩家死亡也要立即撤销客户端授权，不能等重生才清除。
+        if (!InitializeComponents.EVENTS.get(player.getWorld()).releaseIfCaptured(player)) mood.sync();
     }
 
     @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerPlayerEntity;setCameraEntity(Lnet/minecraft/entity/Entity;)V", ordinal = 0))

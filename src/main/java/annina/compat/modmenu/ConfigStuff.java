@@ -1,5 +1,6 @@
 package annina.compat.modmenu;
 
+import annina.SPBRevamped;
 import annina.render.bird.BirdQuality;
 import annina.render.grass.GrassQuality;
 import eu.midnightdust.lib.config.MidnightConfig;
@@ -9,6 +10,33 @@ public class ConfigStuff extends MidnightConfig {
     public static final String VIDEO = "video";
     public static final String SHADERS = "shaders";
     public static final String SERVER = "server";
+
+    /** 仅记录本机 HUD 采样偏好，旧配置没有该键时默认连续采样。由原版辅助功能页管理。 */
+    @Client @Hidden @Entry
+    public static MoodWarningMode moodWarningMode = MoodWarningMode.CONTINUOUS;
+
+    public enum MoodWarningMode {
+        /** 用单调时间推进连续波形，画面连贯且不依赖帧率。 */
+        CONTINUOUS("continuous"),
+        /** 每个渲染帧独立抽取高斯偏移，高帧率下跳动更明显。 */
+        RANDOM("random");
+
+        private final String id;
+
+        MoodWarningMode(String id) { this.id = id; }
+        public String translationKey() { return "options.annina.mood_shake." + id; }
+    }
+
+    public static MoodWarningMode getMoodWarningMode() {
+        // 兼容手改 JSON 写入未知枚举值的情况，不让空值进入循环按钮或渲染逻辑。
+        return moodWarningMode == null ? MoodWarningMode.CONTINUOUS : moodWarningMode;
+    }
+
+    public static void setMoodWarningMode(MoodWarningMode value) {
+        if (value == null || moodWarningMode == value) return;
+        moodWarningMode = value;
+        new ConfigStuff().writeChanges(SPBRevamped.MOD_ID);
+    }
 
     @Entry(category = VIDEO)
     public static boolean enableRealCamera = true;

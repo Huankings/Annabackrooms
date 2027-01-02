@@ -4,6 +4,7 @@ import annina.cca_stuff.InitializeComponents;
 import annina.cca_stuff.PlayerComponent;
 import annina.cca_stuff.SmilerComponent;
 import annina.init.BackroomsLevels;
+import annina.mood.MoodConstants;
 import annina.world.levels.BackroomsLevelWithLights;
 import annina.world.levels.custom.Level1BackroomsLevel;
 import net.minecraft.entity.EntityType;
@@ -95,7 +96,13 @@ public class SmilerEntity extends MobEntity {
                 this.isPlayerStaring(player);
     }
 
-    //From Enderman. Don't need anything too fancy
+    /** 服务端沿用手电的视角锥与遮挡判定。已被驱散的残影不再收取注视消耗。 */
+    public boolean isWatchedForMood(PlayerEntity player) {
+        // 手电已开启且能直视时本刻会驱散笑魇，不受两个实体的 tick 顺序影响。
+        return !component.shouldDisappear() && squaredDistanceTo(player) <= MoodConstants.SMILER_RANGE * MoodConstants.SMILER_RANGE
+                && !InitializeComponents.PLAYER.get(player).isFlashLightOn() && isPlayerStaring(player);
+    }
+
     private boolean isPlayerStaring(PlayerEntity player) {
         Vec3d vec3d = player.getRotationVec(1.0F).normalize();
         Vec3d vec3d2 = new Vec3d(this.getX() - player.getX(), this.getEyeY() - player.getEyeY(), this.getZ() - player.getZ());

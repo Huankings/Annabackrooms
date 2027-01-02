@@ -5,6 +5,7 @@ import annina.cca_stuff.InitializeComponents;
 import annina.command.EventCommand;
 import annina.command.GimmeMyInventoryBack;
 import annina.command.LevelCommand;
+import annina.command.MoodCommand;
 import annina.command.SkinwalkerCommand;
 import annina.compat.modmenu.ConfigStuff;
 import annina.entity.custom.SkinWalkerEntity;
@@ -66,6 +67,7 @@ public class SPBRevamped implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(LevelCommand::register);
         CommandRegistrationCallback.EVENT.register(GimmeMyInventoryBack::register);
         CommandRegistrationCallback.EVENT.register(SkinwalkerCommand::register);
+        CommandRegistrationCallback.EVENT.register(MoodCommand::register);
 
         PrAnCommonClass.init();
 
@@ -79,6 +81,7 @@ public class SPBRevamped implements ModInitializer {
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) ->
                 ServerPlayNetworking.send(player, new InitializePackets.Reload()));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> {
+            InitializeComponents.MOOD.get(player).afterRespawn(alive);
             if (alive || !BackroomsLevels.isInBackrooms(oldPlayer.getWorld().getRegistryKey())) return;
             var component = InitializeComponents.PLAYER.get(player);
             sendBlackScreenPacket(player, 120, false, true);
@@ -93,6 +96,10 @@ public class SPBRevamped implements ModInitializer {
                 !(entity instanceof ServerPlayerEntity player) || respawning.getOrDefault(player, 0) <= 40
                         || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // 此时所有实体的伤害栈已退出，本刻受伤扣至零的玩家仍在同一服务刻内死亡。
+            for (var online : server.getPlayerManager().getPlayerList()) {
+                InitializeComponents.MOOD.get(online).resolveDeath();
+            }
             var iterator = respawning.entrySet().iterator();
             while (iterator.hasNext()) {
                 var entry = iterator.next();

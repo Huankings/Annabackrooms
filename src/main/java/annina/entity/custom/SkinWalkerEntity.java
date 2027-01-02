@@ -27,6 +27,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Arm;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -58,6 +59,8 @@ public class SkinWalkerEntity extends HostileEntity implements GeoEntity, GeoAni
     private int trueFormTime;
     private int noticeDelay;
     private UUID noticedPlayer;
+    /** 每隔多少刻核对一次被模仿者的外层开关，快照没有改变时不会发包。 */
+    private static final int APPEARANCE_CHECK_TICKS = 10;
 
 
     public SkinWalkerEntity(EntityType<? extends HostileEntity> entityType, World world) {
@@ -65,7 +68,7 @@ public class SkinWalkerEntity extends HostileEntity implements GeoEntity, GeoAni
         this.navigation = new SlightlyBetterMobNavigation(this, world);
         this.lookControl = new SkinWalkerLookControl(this);
         this.component = InitializeComponents.SKIN_WALKER.get(this);
-        if (!world.isClient) this.component.setTargetPlayerUUID(this.getTargetPlayer(world));
+        if (!world.isClient) this.component.snapshotAppearance(this.getTargetPlayer(world));
         this.component.setSneaking(false);
         this.maxSuspicion = 1800 + (900 * (world.getPlayers().size() - 1));
 
@@ -82,10 +85,10 @@ public class SkinWalkerEntity extends HostileEntity implements GeoEntity, GeoAni
         this.addComponent(component.getIKComponent());
     }
 
-    private UUID getTargetPlayer(World world) {
+    private PlayerEntity getTargetPlayer(World world) {
         WorldEvents events = InitializeComponents.EVENTS.get(world);
         if(events.getActiveSkinwalkerTarget() != null){
-            return events.getActiveSkinwalkerTarget().getUuid();
+            return events.getActiveSkinwalkerTarget();
         }
 
         List<? extends PlayerEntity> players = world.getPlayers();
@@ -100,7 +103,20 @@ public class SkinWalkerEntity extends HostileEntity implements GeoEntity, GeoAni
             return null;
         }
 
-        return players.get(rand).getUuid();
+        return players.get(rand);
+    }
+
+    // 只补客户端模型/动作包所读取的姿态，服务端导航、攻击距离和碰撞仍由原来的实体决定。
+    @Override public Arm getMainArm() {
+        return getWorld().isClient && component != null && component.disguised() ? component.disguiseArm() : super.getMainArm();
+    }
+
+    @Override public boolean isInSneakingPose() {
+        return getWorld().isClient && component != null && component.disguised() ? component.isSneaking() : super.isInSneakingPose();
+    }
+
+    @Override public boolean isSneaking() {
+        return getWorld().isClient && component != null && component.disguised() ? component.isSneaking() : super.isSneaking();
     }
 
     public static DefaultAttributeContainer.Builder createSkinWalkerAttributes() {
@@ -136,8 +152,10 @@ public class SkinWalkerEntity extends HostileEntity implements GeoEntity, GeoAni
 
     @Override
     public void tick() {
-        if (!getWorld().isClient && this.component.getTargetPlayerUUID() == null && !getWorld().getPlayers().isEmpty()) {
-            this.component.setTargetPlayerUUID(this.getTargetPlayer(this.getWorld()));
+        if (!getWorld().isClient && component.disguised()) {
+            UUID identity = component.getTargetPlayerUUID();
+            if (identity == null) component.snapshotAppearance(getTargetPlayer(getWorld()));
+            else if (age % APPEARANCE_CHECK_TICKS == 0) component.snapshotAppearance(getWorld().getPlayerByUuid(identity));
         }
 
         this.setInvulnerable(this.component.isInTrueForm());
@@ -194,6 +212,7 @@ public class SkinWalkerEntity extends HostileEntity implements GeoEntity, GeoAni
         }
 
         super.tick();
+        if (getWorld().isClient && component.disguised()) EntityClientHooks.disguiseTick.accept(this);
     }
 
 
@@ -378,6 +397,9 @@ public class SkinWalkerEntity extends HostileEntity implements GeoEntity, GeoAni
                 state.resetCurrentAnimation();
                 return software.bernie.geckolib.animation.PlayState.STOP;
             }
+        }).setSoundKeyframeHandler(event -> {
+            // 原动画附有三处声音标记。tickReveal 已在第 9、39、99 刻从服务端向附近玩家
+            // 播放同一组音效，客户端只消费标记，避免重复播放或重载动画时再次触发。
         }));
     }
 

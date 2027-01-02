@@ -2,6 +2,7 @@ package annina.render;
 
 import annina.compat.modmenu.ConfigStuff;
 import annina.init.BackroomsLevels;
+import annina.render.gui.MoodRenderer;
 import annina.world.generation.chunk_generator.CaveMap;
 import annina.world.generation.chunk_generator.Level7ChunkGenerator;
 import net.minecraft.client.MinecraftClient;
@@ -124,7 +125,8 @@ public final class DeepAtmosphere {
             var label = Text.translatable("spb-revamped.deep.gauge",
                     Math.max(0, Level7ChunkGenerator.SEA - player.getBlockY()), air);
             // 左上角既避开右上角的配方通知，也不遮挡下方的饥饿值和氧气泡。
-            int left = 16, y = 16;
+            // 心情图标与警告占据左上第一行。只有理智 HUD 可见时才下移，保留原来的创造检修布局。
+            int left = 16, y = MoodRenderer.visible(client) ? MoodRenderer.GAUGE_Y : 16;
             int labelWidth = client.textRenderer.getWidth(label);
             draw.fill(left - 5, y - 4, left + labelWidth + 5, y + 14, 0x8e04131d);
             draw.drawTextWithShadow(client.textRenderer, label, left, y, air <= 30 ? 0xfff09b73 : 0xffc0ebe9);

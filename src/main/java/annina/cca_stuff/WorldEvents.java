@@ -149,6 +149,8 @@ public class WorldEvents implements AutoSyncedComponent, ServerTickingComponent 
         activeSkinWalkerEntity = null;
         tick = 0;
         setActiveSkinwalkerTarget(nullUUID);
+        // 先撤销世界中的捕获关系再同步；调试授权与实际捕获分别判定，互不代替。
+        if (target != null) InitializeComponents.MOOD.get(target).sync();
     }
 
     private void setLights(BackroomsLevelWithLights.LightState state) {
@@ -242,6 +244,7 @@ public class WorldEvents implements AutoSyncedComponent, ServerTickingComponent 
         state.sync();
         target.changeGameMode(GameMode.SPECTATOR);
         target.setCameraEntity(walker);
+        InitializeComponents.MOOD.get(target).sync();
         return true;
     }
 

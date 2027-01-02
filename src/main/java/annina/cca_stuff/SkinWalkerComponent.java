@@ -10,6 +10,8 @@ import annina.entity.ik.parts.ik_chains.TargetReachingIKChain;
 import annina.entity.ik.parts.sever_limbs.ServerLimb;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerModelPart;
+import net.minecraft.util.Arm;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 
@@ -21,6 +23,11 @@ public class SkinWalkerComponent implements AutoSyncedComponent {
     private PlayerEntity followTarget;
     private boolean isChasing;
     private UUID targetPlayerUUID;
+    /** 玩家皮肤的七个外层开关。旧档没有快照时默认允许显示全部已取得的外层。 */
+    private static final int ALL_PARTS = 0x7f;
+    private String disguiseName = "";
+    private int disguiseParts = ALL_PARTS;
+    private boolean leftHanded;
     private boolean shouldLookAtTarget;
     private boolean active;
     private boolean trueForm;
@@ -122,7 +129,30 @@ public class SkinWalkerComponent implements AutoSyncedComponent {
     public void setShouldBeginRelease(boolean beginRelease) {this.beginRelease = beginRelease; this.sync();}
 
     public UUID getTargetPlayerUUID() {return this.targetPlayerUUID;}
-    public void setTargetPlayerUUID(UUID targetPlayerUUID) {this.targetPlayerUUID = targetPlayerUUID; sync();}
+    /** 暴露动画从 beginReveal 就开始，不能等到 trueForm 才交还 GeckoLib。 */
+    public boolean disguised() { return !trueForm && !beginReveal; }
+    public String disguiseName() { return disguiseName; }
+    public Arm disguiseArm() { return leftHanded ? Arm.LEFT : Arm.RIGHT; }
+    public boolean shows(PlayerModelPart part) { return (disguiseParts & part.getBitFlag()) != 0; }
+
+    public void snapshotAppearance(PlayerEntity target) {
+        if (target == null || entity.getWorld().isClient) return;
+        // 存最少的外观信息。目标进入旁观或离开追踪范围后仍可确定皮肤、披风开关和主手，
+        // 不把实体引用、背包、账号属性或材质下载地址放进组件包。
+        int parts = 0;
+        for (PlayerModelPart part : PlayerModelPart.values()) {
+            if (target.isPartVisible(part)) parts |= part.getBitFlag();
+        }
+        boolean left = target.getMainArm() == Arm.LEFT;
+        String name = java.util.Objects.requireNonNullElse(target.getGameProfile().getName(), "");
+        if (target.getUuid().equals(targetPlayerUUID) && disguiseName.equals(name)
+                && disguiseParts == parts && leftHanded == left) return;
+        targetPlayerUUID = target.getUuid();
+        disguiseName = name;
+        disguiseParts = parts;
+        leftHanded = left;
+        sync();
+    }
 
     public void sync(){if (!entity.getWorld().isClient) InitializeComponents.SKIN_WALKER.sync(this.entity);}
 
@@ -131,6 +161,9 @@ public class SkinWalkerComponent implements AutoSyncedComponent {
     public void readFromNbt(NbtCompound tag, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
         this.isSneaking = tag.getBoolean("isSneaking");
         this.targetPlayerUUID = tag.containsUuid("targetPlayerUUID") ? tag.getUuid("targetPlayerUUID") : null;
+        disguiseName = tag.getString("disguiseName");
+        disguiseParts = tag.contains("disguiseParts") ? tag.getByte("disguiseParts") & ALL_PARTS : ALL_PARTS;
+        leftHanded = tag.getBoolean("disguiseLeft");
         this.isChasing = tag.getBoolean("isChasing");
         this.trueForm = tag.getBoolean("trueForm");
         this.beginReveal = tag.getBoolean("beginReveal");
@@ -140,6 +173,9 @@ public class SkinWalkerComponent implements AutoSyncedComponent {
     public void writeToNbt(NbtCompound tag, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
         tag.putBoolean("isSneaking", this.isSneaking);
         if (targetPlayerUUID != null) tag.putUuid("targetPlayerUUID", this.targetPlayerUUID);
+        tag.putString("disguiseName", disguiseName);
+        tag.putByte("disguiseParts", (byte) disguiseParts);
+        tag.putBoolean("disguiseLeft", leftHanded);
         tag.putBoolean("isChasing", this.isChasing);
         tag.putBoolean("trueForm", this.trueForm);
         tag.putBoolean("beginReveal", this.beginReveal);

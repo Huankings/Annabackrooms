@@ -13,5 +13,6 @@ public final class EntityClientHooks {
     public static Consumer<ServerLimb> skinStep = limb -> {};
     public static Consumer<ServerLimb> walkerStep = limb -> {};
     public static Consumer<SkinWalkerEntity> chase = entity -> {};
+    public static Consumer<SkinWalkerEntity> disguiseTick = entity -> {};
     public static Consumer<SkinWalkerEntity> remove = entity -> {};
 }

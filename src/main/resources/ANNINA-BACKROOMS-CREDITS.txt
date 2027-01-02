@@ -1,3 +1,10 @@
+Annabackrooms • Sanity display
+==============================
+The five supplied HUD sprites mood_happy, mood_mid, mood_depressive, arrow_up
+and arrow_down come from the earlier Wathe project (© 2024 doctor4t, All Rights
+Reserved). These images are separate from the licenses of the code and wiki
+adaptations below. Check permission before redistributing them.
+
 Annabackrooms • Levels 3, 4 and 5
 ==================================
 

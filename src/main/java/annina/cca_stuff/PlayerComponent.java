@@ -4,6 +4,8 @@ import annina.SPBRevamped;
 import annina.entity.EntityClientHooks;
 import annina.entity.custom.SmilerEntity;
 import annina.init.*;
+import annina.mood.MoodConstants;
+import annina.mood.PlayerLifeState;
 import annina.mixininterfaces.ServerPlayNetworkSprint;
 import annina.sounds.voicechat.BackroomsVoicechatPlugin;
 import annina.world.levels.BackroomsLevel;
@@ -423,15 +425,31 @@ public class PlayerComponent implements AutoSyncedComponent, ClientTickingCompon
         // 体力、笑魇和语音判定均在主线程执行。
         updateStamina();
 
-        // 服务端独立计算笑魇视线和伤害，客户端只驱动画面与声音。
-        if (BackroomsLevels.isInBackrooms(player.getWorld().getRegistryKey()) || serverGlitchTicks > 0) {
-            boolean seen = !player.isSpectator() && !player.getWorld().getEntitiesByClass(SmilerEntity.class,
-                    player.getBoundingBox().expand(15, 1, 15), s -> s.isAlive() && s.canSee(player)).isEmpty();
+        // 共用一次附近实体查询。原版故障伤害看的是笑魇能否看见玩家，理智额外消耗还要求玩家正面注视。
+        boolean inBackrooms = BackroomsLevels.isInBackrooms(player.getWorld().getRegistryKey());
+        boolean staring = false;
+        if (inBackrooms || serverGlitchTicks > 0) {
+            boolean seen = false;
+            boolean checkMood = inBackrooms && PlayerLifeState.participates(player);
+            double range = Math.max(15, MoodConstants.SMILER_RANGE);
+            if (!player.isSpectator() || checkMood) {
+                var glitchBox = player.getBoundingBox().expand(15, 1, 15);
+                for (SmilerEntity smiler : player.getWorld().getEntitiesByClass(SmilerEntity.class,
+                        player.getBoundingBox().expand(range), SmilerEntity::isAlive)) {
+                    if (!seen && !player.isSpectator() && glitchBox.intersects(smiler.getBoundingBox()) && smiler.canSee(player)) seen = true;
+                    if (checkMood && !staring && smiler.isWatchedForMood(player)) staring = true;
+                    if (seen && (!checkMood || staring)) break;
+                }
+            }
             serverGlitchTicks = Math.clamp(serverGlitchTicks + (seen ? 1 : -1), 0, 80);
             if (seen && serverGlitchTicks >= 20) shouldInflictGlitchDamage = true;
             if (!seen && serverGlitchTicks <= 60) shouldInflictGlitchDamage = false;
             if (shouldInflictGlitchDamage) player.damage(ModDamageTypes.of(player.getWorld(), ModDamageTypes.SMILER), 1.0f);
         }
+        var mood = InitializeComponents.MOOD.get(player);
+        mood.tick(inBackrooms, staring);
+        // 本刻已耗尽时不再启动过层或自然入口，等服务刻末在当前层完成死亡结算。
+        if (mood.value() <= MoodConstants.MIN && PlayerLifeState.participates(player)) return;
         BackroomsVoicechatPlugin.tickPlayer(this);
         if (hasBeenCaptured || isBeingCaptured || shouldBeMuted) {
             WorldEvents events = InitializeComponents.EVENTS.get(player.getWorld());

@@ -38,6 +38,7 @@
   "custom": {
     "cardinal-components": [
       "spb-revamped:player",
+      "spb-revamped:mood",
       "spb-revamped:events",
       "spb-revamped:skw",
       "spb-revamped:smi"

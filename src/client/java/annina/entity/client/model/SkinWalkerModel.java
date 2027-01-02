@@ -5,8 +5,8 @@ import annina.cca_stuff.InitializeComponents;
 import annina.cca_stuff.SkinWalkerComponent;
 import annina.entity.custom.SkinWalkerEntity;
 import annina.entity.ik.model.GeckoLib.GeoModelAccessor;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
+import annina.entity.client.appearance.SkinWalkerAppearance;
+import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
@@ -17,7 +17,6 @@ public class SkinWalkerModel extends GeoModel<SkinWalkerEntity> {
 	private final Identifier FINAL_MODEL = Identifier.of(SPBRevamped.MOD_ID, "geo/entity/skin_walker_final_default.geo.json");
 
 	private final Identifier PLACEHOLDER_TEXTURE = Identifier.of(SPBRevamped.MOD_ID, "textures/entity/skinwalker/placeholder.png");
-	private final Identifier STEVE_TEXTURE = Identifier.of("textures/entity/player/wide/steve.png");
 
 	private final Identifier ANIMATION = Identifier.of(SPBRevamped.MOD_ID, "animations/entity/skinwalker.animation.json");
 
@@ -36,17 +35,9 @@ public class SkinWalkerModel extends GeoModel<SkinWalkerEntity> {
 		SkinWalkerComponent component = InitializeComponents.SKIN_WALKER.get(animatable);
 
 		if(!component.isInTrueForm()) {
-			MinecraftClient client = MinecraftClient.getInstance();
-			if (client.world != null && component.getTargetPlayerUUID() != null) {
-				AbstractClientPlayerEntity player = (AbstractClientPlayerEntity) client.world.getPlayerByUuid(component.getTargetPlayerUUID());
-				if (player != null) {
-					if (player.getSkinTextures().model() == net.minecraft.client.util.SkinTextures.Model.SLIM) {
-						return SLIM_MODEL;
-					}
-				}
-			}
-
-			return DEFAULT_MODEL;
+			// 撕裂开始时保持同一份手臂类型，避免追踪范围变化导致细手臂忽然变粗。
+			return SkinWalkerAppearance.of(animatable).resolve(animatable).model() == SkinTextures.Model.SLIM
+					? SLIM_MODEL : DEFAULT_MODEL;
 		}
 
 		return FINAL_MODEL;
@@ -54,16 +45,9 @@ public class SkinWalkerModel extends GeoModel<SkinWalkerEntity> {
 
 	@Override
 	public Identifier getTextureResource(SkinWalkerEntity animatable) {
-		MinecraftClient client = MinecraftClient.getInstance();
 		SkinWalkerComponent component = InitializeComponents.SKIN_WALKER.get(animatable);
-		if (client.world != null && component.getTargetPlayerUUID() != null) {
-			AbstractClientPlayerEntity player = (AbstractClientPlayerEntity) client.world.getPlayerByUuid(component.getTargetPlayerUUID());
-			if(player != null) {
-				return player.getSkinTextures().texture();
-			}
-		}
-
-		return PLACEHOLDER_TEXTURE;
+		return component.getTargetPlayerUUID() == null ? PLACEHOLDER_TEXTURE
+				: SkinWalkerAppearance.of(animatable).resolve(animatable).texture();
 	}
 
 	@Override

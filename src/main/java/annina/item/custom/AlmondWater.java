@@ -1,6 +1,7 @@
 package annina.item.custom;
 
 import annina.cca_stuff.InitializeComponents;
+import annina.mood.MoodRules;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
@@ -39,13 +40,15 @@ public final class AlmondWater extends Item {
             }
             state.exposure.coolDown();
             state.exploration.drink();
+            // 仅在服务端完整饮用后恢复一次。灰瓶安抚飞蛾走实体交互，不经过 finishUsing。
+            InitializeComponents.MOOD.get(player).drink(green);
         }
         return result;
     }
 
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable(getTranslationKey() + ".tooltip")
+        tooltip.add(Text.translatable(getTranslationKey() + ".tooltip", Math.round(MoodRules.drinkGain(green) * 100))
                 .formatted(green ? Formatting.GREEN : Formatting.GRAY));
     }
 }

@@ -165,6 +165,17 @@ tasks.register('checkDistribution') {
             }
             requireFile("ANNINA-BACKROOMS-CREDITS.txt")
             requireFile(mod.accessWidener)
+            if (!mod.custom['cardinal-components'].contains('spb-revamped:mood')) throw new GradleException('未声明理智组件')
+            ['mood_happy','mood_mid','mood_depressive','arrow_up','arrow_down'].each { name ->
+                def icon = "$assets/textures/gui/sprites/hud/${name}.png"
+                requireFile(icon)
+                zip.getInputStream(zip.getEntry(icon)).withCloseable { stream ->
+                    def image = javax.imageio.ImageIO.read(stream)
+                    def arrow = name.startsWith('arrow_')
+                    if (image == null || image.width != (arrow ? 10 : 14) || image.height != (arrow ? 13 : 17))
+                        throw new GradleException("理智图标尺寸异常 $name")
+                }
+            }
             (3..8).each { n ->
                 if (readJson("$data/dimension/level${n}.json").generator.type != "spb-revamped:level${n}_chunk_generator")
                     throw new GradleException("维度与生成器不匹配 level$n")

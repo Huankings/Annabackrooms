@@ -1,6 +1,9 @@
 package annina.test;
 
 import annina.cca_stuff.PlayerComponent;
+import annina.cca_stuff.MoodComponent;
+import annina.cca_stuff.SkinWalkerComponent;
+import annina.mood.MoodConstants;
 import annina.sounds.voicechat.BackroomsVoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatApi;
 import de.maxhenkel.voicechat.api.opus.OpusDecoder;
@@ -10,6 +13,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.nbt.*;
 import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.entity.player.PlayerModelPart;
+import net.minecraft.util.Arm;
 import net.minecraft.world.GameMode;
 
 /** 只测试状态序列化和语音缓存边界，不启动游戏或接入麦克风。 */
@@ -20,6 +25,77 @@ public final class AnninaEntityCheck {
     public static void main(String[] args) throws Exception {
         checkVoice();
         checkState();
+        checkMood();
+        checkDisguise();
+    }
+
+    static void checkDisguise() {
+        var data = new NbtCompound();
+        var id = new java.util.UUID(123, 345);
+        data.putUuid("targetPlayerUUID", id);
+        var state = new SkinWalkerComponent(null);
+        state.readFromNbt(data, null);
+        check(state.disguised() && state.shows(PlayerModelPart.CAPE) && state.disguiseArm() == Arm.RIGHT,
+                "old skin walker without model settings");
+        data.putString("disguiseName", "TestLook");
+        data.putBoolean("disguiseLeft", true);
+        data.putByte("disguiseParts", (byte) (PlayerModelPart.HAT.getBitFlag() | PlayerModelPart.LEFT_SLEEVE.getBitFlag()));
+        state.readFromNbt(data, null);
+        var packet = new NbtCompound();
+        state.writeToNbt(packet, null);
+        var copy = new SkinWalkerComponent(null);
+        copy.readFromNbt(packet, null);
+        check(id.equals(copy.getTargetPlayerUUID()) && copy.disguiseName().equals("TestLook")
+                && copy.disguiseArm() == Arm.LEFT && !copy.shows(PlayerModelPart.CAPE)
+                && copy.shows(PlayerModelPart.HAT) && copy.shows(PlayerModelPart.LEFT_SLEEVE)
+                && !copy.shows(PlayerModelPart.RIGHT_SLEEVE), "identity and appearance snapshot");
+        // 暴露时 trueForm 尚未置位，已经需要 GeckoLib 播放变身动画。
+        packet.putBoolean("beginReveal", true);
+        copy.readFromNbt(packet, null);
+        check(!copy.disguised(), "reveal transition takes precedence");
+        packet.putBoolean("beginReveal", false);
+        packet.putBoolean("trueForm", true);
+        copy.readFromNbt(packet, null);
+        check(!copy.disguised(), "true form keeps IK renderer");
+        System.out.println("窃皮者旧档、主手、外层开关和伪装/暴露/真身阶段检查通过。");
+    }
+
+    static void checkMood() {
+        var mood = new MoodComponent(null);
+        var input = new NbtCompound();
+        mood.readFromNbt(input, null);
+        check(mood.value() == MoodConstants.INITIAL, "old save without mood");
+        input.putDouble("mood", Double.NaN);
+        mood.readFromNbt(input, null);
+        check(mood.value() == MoodConstants.INITIAL, "invalid mood");
+        input.putDouble("mood", 1.125);
+        mood.readFromNbt(input, null);
+        var buf = new RegistryByteBuf(Unpooled.buffer(), null);
+        try {
+            // 伪造客户端收到的有效授权，不需要真实玩家、网络连接或语音设备。
+            buf.writeDouble(1.125).writeBoolean(true);
+            buf.writeVarInt(42);
+            mood.applySyncPacket(buf);
+            check(mood.hasAliveOverride() && mood.drinkSequence() == 42, "alive / drink sync");
+            buf.clear();
+            mood.writeSyncPacket(buf, null);
+            var client = new MoodComponent(null);
+            client.applySyncPacket(buf);
+            check(client.value() == 1.125 && client.hasAliveOverride() && client.drinkSequence() == 42
+                    && buf.readableBytes() == 0, "private mood packet round trip");
+            var saved = new NbtCompound();
+            client.writeToNbt(saved, null);
+            check(saved.getSize() == 1 && saved.getDouble("mood") == 1.125, "only mood persists");
+            client.readFromNbt(saved, null);
+            check(!client.hasAliveOverride() && client.drinkSequence() == 0, "no stale gameplay authorization");
+            client.afterRespawn(true);
+            check(client.value() == 1.125, "lossless respawn");
+            client.afterRespawn(false);
+            check(client.value() == MoodConstants.RESPAWN, "death resets mood");
+        } finally {
+            buf.release();
+        }
+        System.out.println("理智旧档、非有限值、私人同步、临时授权及两种重生策略检查通过。");
     }
 
     static void checkState() throws Exception {
@@ -60,7 +136,7 @@ public final class AnninaEntityCheck {
             state.writeSyncPacket(buf, null);
             var synced = buf.readNbt();
             check(synced.getInt("teleportingTimer") == 45 && !synced.contains("savedInventory"), "private inventory excluded from network");
-            check(!synced.contains("expeditionKits"), "private supply ledger excluded from network");
+            check(!synced.contains("expeditionKits") && !synced.contains("mood"), "private ledger and mood excluded from stamina packet");
             var client = new PlayerComponent(null);
             buf.readerIndex(0);
             client.applySyncPacket(buf);

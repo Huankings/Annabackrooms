@@ -10,6 +10,7 @@ import annina.compat.modmenu.ConfigDefinitions;
 import annina.compat.modmenu.ConfigStuff;
 import annina.entity.client.model.SmilerModel;
 import annina.entity.client.renderer.SkinWalkerRenderer;
+import annina.entity.client.appearance.SkinWalkerAppearance;
 import annina.entity.client.renderer.InteriorMobRenderer;
 import annina.entity.client.renderer.SmilerRenderer;
 import annina.entity.client.renderer.WalkerRenderer;
@@ -24,6 +25,7 @@ import annina.render.camera.CameraShake;
 import annina.render.camera.CutsceneManager;
 import annina.render.grass.GrassRenderer;
 import annina.render.gui.StaminaBar;
+import annina.render.gui.MoodRenderer;
 import annina.render.gui.TitleText;
 import annina.render.pbr.BlockIdMap;
 import annina.render.pbr.PbrRegistry;
@@ -133,6 +135,7 @@ public class SPBRevampedClient implements ClientModInitializer {
         annina.networking.ClientPackets.register();
         HudRenderCallback.EVENT.register(new TitleText());
         HudRenderCallback.EVENT.register(new StaminaBar());
+        MoodRenderer.register();
 
         // 由 Veil 注册自定义区块图层，保证区块缓冲池和渲染器同时可见。
         VeilEventPlatform.INSTANCE.onVeilRegisterBlockLayers(registry -> {
@@ -200,6 +203,7 @@ public class SPBRevampedClient implements ClientModInitializer {
 
             @Override
             public void reload(ResourceManager manager) {
+                SkinWalkerAppearance.clear();
                 ShadowMapRenderer.invalidate();
                 PreviousUniforms.reset();
                 BlockIdMap.registerBlockID((blockIdMap) -> {
@@ -542,6 +546,7 @@ public class SPBRevampedClient implements ClientModInitializer {
         }));
 
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> {
+            SkinWalkerAppearance.clear();
             ShadowMapRenderer.invalidate();
             PreviousUniforms.reset();
             annina.render.DeepAtmosphere.reset(client);
@@ -549,6 +554,7 @@ public class SPBRevampedClient implements ClientModInitializer {
 
         //*For some reason veil lights aren't removed when you leave the game
         ClientConnectionEvents.DISCONNECT.register(client -> {
+            SkinWalkerAppearance.clear();
             annina.render.DeepAtmosphere.reset(client);
             ShadowMapRenderer.invalidate();
             PreviousUniforms.reset();

@@ -4,6 +4,7 @@ import annina.SPBRevamped;
 import annina.cca_stuff.InitializeComponents;
 import annina.cca_stuff.SkinWalkerComponent;
 import annina.entity.client.debug.IKDebugRenderLayer;
+import annina.entity.client.appearance.SkinWalkerAppearance;
 import annina.entity.client.model.SkinWalkerModel;
 import annina.entity.custom.SkinWalkerEntity;
 import annina.entity.ik.model.GeckoLib.GeoModelAccessor;
@@ -17,6 +18,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
@@ -41,10 +43,14 @@ public class SkinWalkerRenderer extends DynamicGeoEntityRenderer<SkinWalkerEntit
     private final Identifier HEAD_TEXTURE = Identifier.of(SPBRevamped.MOD_ID, "textures/entity/skinwalker/final_form_head_texture.png");
     private final Identifier EYES_TEXTURE = Identifier.of(SPBRevamped.MOD_ID, "textures/entity/skinwalker/skinwalker_eyes.png");
     private final List<String> spiderLegBones = new ArrayList<>();
+    private final SkinWalkerDisguiseRenderer classic;
+    private final SkinWalkerDisguiseRenderer slim;
 
 
     public SkinWalkerRenderer(EntityRendererFactory.Context renderManager) {
         super(renderManager, new SkinWalkerModel());
+        classic = new SkinWalkerDisguiseRenderer(renderManager, false);
+        slim = new SkinWalkerDisguiseRenderer(renderManager, true);
         this.addRenderLayer(new IKDebugRenderLayer<>(this));
 
         spiderLegBones.add("seg1_leg1");
@@ -92,6 +98,13 @@ public class SkinWalkerRenderer extends DynamicGeoEntityRenderer<SkinWalkerEntit
 
     @Override
     public void render(SkinWalkerEntity entity, float entityYaw, float partialTick, MatrixStack poseStack, VertexConsumerProvider bufferSource, int packedLight) {
+        // 仅在纯伪装阶段走玩家骨架；一旦开始暴露，立刻交回带撕裂动画、材质切换和四足 IK 的原模型。
+        if (entity.component.disguised()) {
+            SkinTextures skin = SkinWalkerAppearance.of(entity).resolve(entity);
+            var renderer = skin.model() == SkinTextures.Model.SLIM ? slim : classic;
+            renderer.renderDisguise(entity, skin, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+            return;
+        }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
 
         if(InitializeComponents.SKIN_WALKER.get(entity).isInTrueForm()) {
@@ -235,6 +248,7 @@ public class SkinWalkerRenderer extends DynamicGeoEntityRenderer<SkinWalkerEntit
 
     @Override
     public Vec3d getPositionOffset(SkinWalkerEntity entity, float tickDelta) {
+        if (entity.component.disguised()) return SkinWalkerDisguiseRenderer.positionOffset(entity);
         if (entity.component.isSneaking()) {
             return new Vec3d(0, -0.125, 0);
         }

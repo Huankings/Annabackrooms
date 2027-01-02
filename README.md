@@ -25,6 +25,8 @@ SP-Backrooms Revamped 1.1.8 的 Minecraft 1.21.1 Fabric 移植工程。沿用原
 
 客户端可选装 Modern UI 和它的前置 Forge Config API Port。保留原版字体文件和 Veil ImGui，无需额外启动参数，服务端也无需为此安装 Modern UI。后室仅在 Veil 构建编辑器字体图集前跳过 `modernui:jetbrains-mono-medium`，Modern UI 仍会加载自己的字体。
 
+Veil 1.0.0.150 在同一帧重建动态帧缓冲时可能留下已释放缓冲的游标。切层与切换 VHS 恰好重合时，帧末会报 `DynamicBufferManger.clear` 下标越界。客户端的 `VeilDynamicBufferMixin` 在 `deleteFramebuffers()V` 释放全部缓冲后清零 `dynamicFboPointer`。升级 Veil 时请检查上游是否已修正，并复测同帧重建、开关阴影和跨层重载。
+
 本机副本使用 Minecraft 1.21.1、Java 21、Fabric Loader 0.17.2 和 Fabric API 0.116.19+1.21.1。后室、GeckoLib、Simple Voice Chat 与上表一致，另装以下四个模组。
 
 | 模组 | 已验证版本 |
@@ -84,6 +86,37 @@ Copy-Item -LiteralPath $release[0].FullName -Destination $installed[0].FullName 
 - 画面过暗或帧率不足时先调整灯光距离、阴影、反射、动态模糊、草地与鸟群质量。后室内外的 VHS 开关分开设置。
 - 客户端“渲染画质”默认为均衡（`renderProfile=BALANCED`）。原画质（`ORIGINAL`）保留全分辨率环境光遮蔽和高采样，性能（`PERFORMANCE`）进一步减少反射、体积光、远景材质和鸟群计算。三档共享静态阴影复用、按层后处理和灯光批量提交，均保留手电、VHS 和单项效果开关。切换档位不会改写服务器规则。
 
+## 理智与窃皮者伪装
+
+生存和冒险模式下，左上角表情显示本人的理智。新玩家和死亡重生后的理智都是 100%。更换层级或重进存档保留原值，离线不计时。普通创造与旁观暂停结算并隐藏图标。窃皮者抓捕期间仍按存活计算，惊吓过场结束后能从替身视角看到自己的理智。
+
+| 情况 | 理智变化 |
+|---|---|
+| 主世界 | 每 3 秒恢复 1 个百分点，恢复到 100% 后停止。已有的超额理智保留 |
+| 后室全部已登记层级，含池室、无尽草原和第 324 层 | 每 18 秒消耗 1 个百分点。没有其他损失时，满理智能维持 30 分钟 |
+| 下界、末地、其他维度 | 自然恢复和消耗暂停 |
+| 后室实际受伤 | 每失去半颗红心扣 1 个百分点，每次最多扣 10 个百分点。完全格挡、吸收生命抵消和无敌帧不扣 |
+| 15 格内正面注视笑魇 | 每秒额外消耗 2 个百分点。转身、遮挡或手电驱散可停止。多只不叠加，同一秒内的注视和笑魇伤害取较大者 |
+| 完整饮用杏仁水 | 灰瓶恢复 25 个百分点，绿瓶恢复 40 个百分点，最高 125%。安抚飞蛾不恢复理智 |
+
+理智低于 55% 和 20% 时分别切换表情，低于 15% 时出现崩溃警告。100% 时理智条长 92 个 GUI 像素，高于 100% 时只淡出理智条。饮用恢复会播放上箭头，向下跨档播放下箭头。**归零直接触发原版死亡，无法用不死图腾抵消**。保留后室原有的同层重生、保护时间和入场背包备份。
+
+进入 **选项 → 辅助功能 → 后室濒临崩溃抖动**。默认“连续采样”按时间平滑变化。“随机采样”逐帧改变偏移，适合喜欢明显抖动的高帧率玩家。选择只写入本机 `config/spb-revamped.json` 的 `moodWarningMode`，与 VHS 和服务端理智结算互相独立。隐藏 HUD 时不显示理智提示。
+
+管理员指令要求 2 级权限。省略目标时操作自己，控制台需指定玩家。数值用小数，`1` 表示 100%。
+
+| 指令 | 用途 |
+|---|---|
+| `/mood get [玩家]` | 查询值、百分比、维度、生效状态、自然变化速度和特殊存活授权 |
+| `/mood set <0～1.25> [玩家]` | 直接赋值，例如 `/mood set 0.1 @s` 测崩溃警告。对生效玩家设为零会立即死亡 |
+| `/mood add <-1.25～1.25> [玩家]` | 增减理智，例如 `/mood add -0.2 @s`，最终值限制在 0～1.25 |
+| `/mood reset [玩家]` | 恢复到正常满值 100% |
+| `/mood debug alive <true 或 false> [玩家]` | 在当前游戏模式下临时启用或取消调试授权。换模式、换层、死亡或重连会清除，无法取消真实抓捕授权 |
+
+第 0 层的窃皮者在伪装期间使用玩家模型，按被抓者的皮肤类型、主手和外层开关显示。客户端能取得披风且玩家开启了披风显示时，披风跟随替身运动。可选用 Entity Model Features 3.0.7、Entity Texture Features 7.0.6 和 FA+Player v1.1。没有玩家动作包时使用原版骨架与披风运动。暴露和真身阶段继续使用原 GeckoLib 动画和四足 IK。联机调试见[多人测试流程](MULTIPLAYER_TEST.md)。
+
+调整平衡请查看 [MoodConstants](src/main/java/annina/mood/MoodConstants.java)，抖动参数在 [MoodWarningShake](src/client/java/annina/render/gui/MoodWarningShake.java)。表情和箭头来源见[署名文件](src/main/resources/ANNINA-BACKROOMS-CREDITS.txt)。
+
 ## 第 3 至 5 层支线
 
 **方案 A 保留原主线。** 直接沿第 2 层管道走到出口，仍会坠入池室，经无尽草原离开。第 324 层仍须用命令进入。进入新支线不需要钥匙，也不会重新备份背包。单人调试推荐使用新建的允许作弊存档。
@@ -118,8 +151,8 @@ Copy-Item -LiteralPath $release[0].FullName -Destination $installed[0].FullName 
 | --- | --- |
 | 猎犬 | 第 3 层出现。奔跑会引它调查，发现玩家后追咬。近距离直视约 0.25 秒能让它短暂停顿，随后有抗性，利用这段时间撤离。隔墙无法咬人 |
 | 普通死亡飞蛾 | 第 3、5 层围绕蛾巢活动。雄蛾负责侦察，雌蛾护巢、呼应和近身攻击。对单只飞蛾使用灰瓶，雌蛾安静 15 秒，雄蛾 30 秒，受击会重新警觉 |
-| 灰色杏仁水 | 长按饮用，恢复 5 点饥饿值并降温。物品 ID 为 `spb-revamped:almond_water` |
-| 绿色杏仁水 | 长按饮用，恢复 2 点饥饿值和 220 点体力并降温，体力最高 300。物品 ID 为 `spb-revamped:green_almond_water` |
+| 灰色杏仁水 | 长按饮用，恢复 25% 理智和 5 点饥饿值并降温。物品 ID 为 `spb-revamped:almond_water` |
+| 绿色杏仁水 | 长按饮用，恢复 40% 理智、2 点饥饿值和 220 点体力并降温，体力最高 300。物品 ID 为 `spb-revamped:green_almond_water` |
 
 使用 `/backroomsevent ambience` 试听新层环境事件。第 3 层另支持 `/backroomsevent blackout` 和 `/backroomsevent flicker`。可用 `/summon spb-revamped:hound`、`/summon spb-revamped:deathmoth_female` 和 `/summon spb-revamped:deathmoth_male` 单独检查生物。自然生成遵循和平难度和 `doMobSpawning`。新层的耳语和机械声来自合成音效，不读取玩家语音。
 
@@ -204,7 +237,7 @@ Copy-Item -LiteralPath $release[0].FullName -Destination $installed[0].FullName 
 ```
 
 - `build/libs` 生成重映射发行包与源码包，`build/playtest/mods` 生成联机所用的模组组合。该目录由 Gradle 同步，个人额外模组请放在自己的游戏实例。
-- `build` 会运行网络包往返测试、`checkPlayerState` 和 `checkLayouts`。玩家状态测试验证背包、组件同步和模拟语音缓存，布局测试使用游戏编解码器检查维度、模板和跨区块生成。它们不需要连接麦克风或开放网络端口。
+- `build` 会运行网络包往返测试、理智数值测试、`checkPlayerState` 和 `checkLayouts`。玩家状态测试验证背包、理智存档与同步、伪装快照和模拟语音缓存，布局测试使用游戏编解码器检查维度、模板和跨区块生成。它们不需要连接麦克风或开放网络端口。
 - `checkDistribution` 读取正式 JAR，检查入口类、Mixin、内嵌依赖、结构数量、支线维度、建筑材质三通道、实体骨骼与动作、物品及音效文件，以及中英文语言键和占位符。
 - 使用 `runClient` 进入开发环境。使用 `runServer` 时，服主需阅读并自行决定是否接受 Minecraft EULA。开发运行目录为 `run`。
 - 独立测试客户端、逐帧记录和同视角截图的复测方法见 [渲染基准](tools/render-bench/README.md)。
