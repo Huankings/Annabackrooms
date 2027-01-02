@@ -2,6 +2,7 @@ package annina.mixin;
 
 import annina.SPBRevampedClient;
 import annina.init.BackroomsLevels;
+import annina.render.PoolSurface;
 import annina.render.pbr.BlockIdMap;
 import annina.world.levels.BackroomsLevel;
 import net.minecraft.client.render.*;
@@ -22,9 +23,19 @@ public abstract class WorldRendererMixin {
 
     @Inject(method = "render", at = @At("HEAD"))
     private void backrooms$begin(CallbackInfo ci) {
+        PoolSurface.invalidate();
         if (!BlockIdMap.init) BlockIdMap.init();
         SPBRevampedClient.shouldRenderWarp = SPBRevampedClient.shouldRenderCameraEffect()
                 && SPBRevampedClient.isInLevel(BackroomsLevels.LEVEL2_BACKROOMS_LEVEL);
+    }
+
+    // 仅拦截原版半透明区块层的入口。补绘的水面标记使用独立图层，不会再次进入 capture。
+    @Inject(method = "renderLayer", at = @At("HEAD"))
+    private void annina$beforeWater(RenderLayer layer, double x, double y, double z, Matrix4f view,
+                                    Matrix4f projection, CallbackInfo ci) {
+        if (layer == RenderLayer.getTranslucent()) {
+            PoolSurface.capture((WorldRendererAccessor) this, x, y, z, view, projection);
+        }
     }
 
     @Inject(method = "render", at = @At("RETURN"))

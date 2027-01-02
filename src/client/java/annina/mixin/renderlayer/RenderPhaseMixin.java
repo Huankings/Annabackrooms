@@ -1,5 +1,7 @@
 package annina.mixin.renderlayer;
 
+import annina.render.PoolSurface;
+import annina.render.RenderLayers;
 import annina.render.ShadowMapRenderer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderPhase;
@@ -16,6 +18,8 @@ public abstract class RenderPhaseMixin {
     private void backrooms$shadowTarget(CallbackInfo ci) {
         if (ShadowMapRenderer.isRenderingShadowMap() && (Object) this instanceof RenderLayer) {
             ShadowMapRenderer.bindShadowTarget();
+        } else if ((Object) this == RenderLayers.POOL_SURFACE) {
+            PoolSurface.bindTarget();
         }
     }
 }

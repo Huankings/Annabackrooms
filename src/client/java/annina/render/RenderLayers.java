@@ -22,6 +22,13 @@ public class RenderLayers extends RenderLayer {
     private static final RenderPhase.ShaderProgram POOLROOMS_SKY_SHADER = VeilRenderBridge.shaderState(Identifier.of(SPBRevamped.MOD_ID, "sky"));
     private static final RenderPhase.ShaderProgram PBR_SHADER = VeilRenderBridge.shaderState(Identifier.of(SPBRevamped.MOD_ID, "pbr/pbr"));
 
+    // 独立保存池室水流体的顶点位置。这个图层只写标记和深度，不参与原版半透明面的距离排序。
+    public static final RenderLayer POOL_SURFACE = RenderLayer.of(
+            "pool_surface", VertexFormats.POSITION, VertexFormat.DrawMode.QUADS, 16384, false, false,
+            RenderLayer.MultiPhaseParameters.builder()
+                    .program(VeilRenderBridge.shaderState(PoolSurface.ID))
+                    .build(false));
+
     private static final RenderLayer PBR_LAYER = RenderLayer.of(
             "pbr",
             annina.render.VertexFormats.PBR,

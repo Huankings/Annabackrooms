@@ -25,10 +25,11 @@ public final class VhsBlit implements PostPipeline {
     }
 
     // 渲染线程在每次 VHS 合成开始前获取一次快照，保证生产者与下游读到同一帧的状态。
-    public static void prepare(World world, float glitchTime) {
-        water = world.getRegistryKey() == BackroomsLevels.POOLROOMS_WORLD_KEY;
+    public static boolean prepare(World world, float glitchTime) {
+        water = PoolSurface.ready(world);
         cones = world.getRegistryKey() == BackroomsLevels.LEVEL324_WORLD_KEY && ConfigStuff.enableVolumetricLight;
         glitch = glitchTime > 0;
+        return water;
     }
 
     private VhsBlit(BlitPostStage blit) {

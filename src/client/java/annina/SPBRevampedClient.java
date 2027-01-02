@@ -141,6 +141,7 @@ public class SPBRevampedClient implements ClientModInitializer {
         VeilEventPlatform.INSTANCE.onVeilRegisterBlockLayers(registry -> {
             registry.registerBlockLayer(RenderLayers.getPoolroomsSky());
             registry.registerBlockLayer(RenderLayers.getPbrLayer());
+            registry.registerBlockLayer(RenderLayers.POOL_SURFACE);
         });
 
         ModKeyBinds.initializeKeyBinds();
@@ -205,6 +206,7 @@ public class SPBRevampedClient implements ClientModInitializer {
             public void reload(ResourceManager manager) {
                 SkinWalkerAppearance.clear();
                 ShadowMapRenderer.invalidate();
+                PoolSurface.invalidate();
                 PreviousUniforms.reset();
                 BlockIdMap.registerBlockID((blockIdMap) -> {
                     blockIdMap.put(ModBlocks.POOL_TILES, 18);
@@ -252,21 +254,6 @@ public class SPBRevampedClient implements ClientModInitializer {
             float partialTicks = counter.getTickDelta(false);
             if (ShadowMapRenderer.isRenderingShadowMap()) return;
             if (camera != null) SPBRevampedClient.camera = camera;
-            if (stage == Stage.AFTER_BLOCK_ENTITIES && shouldRenderCameraEffect() && isInLevel(BackroomsLevels.POOLROOMS_BACKROOMS_LEVEL)) {
-                // 记录半透明水面绘制前的深度和颜色，用来计算折射与水下焦散。
-                var opaque = VeilRenderSystem.renderer().getFramebufferManager().getFramebuffer(Identifier.of(SPBRevamped.MOD_ID, "opaque_scene"));
-                if (opaque != null) {
-                    int target = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING);
-                    int source = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER_BINDING);
-                    try {
-                        foundry.veil.api.client.render.framebuffer.AdvancedFbo.getMainFramebuffer().resolveToAdvancedFbo(opaque,
-                                org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT | org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, org.lwjgl.opengl.GL11.GL_NEAREST);
-                    } finally {
-                        org.lwjgl.opengl.GL30.glBindFramebuffer(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER, target);
-                        org.lwjgl.opengl.GL30.glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, source);
-                    }
-                }
-            }
             if (stage == Stage.AFTER_SKY && MinecraftClient.getInstance().world != null) {
                 World world = MinecraftClient.getInstance().world;
                 var manager = VeilRenderSystem.renderer().getShaderManager();
@@ -419,10 +406,14 @@ public class SPBRevampedClient implements ClientModInitializer {
                 PlayerComponent playerComponent = InitializeComponents.PLAYER.get(player);
 
                 if (VHS_POST.equals(name)) {
-                    VhsBlit.prepare(client.world, playerComponent.getGlitchTimer());
+                    boolean poolWaterReady = VhsBlit.prepare(client.world, playerComponent.getGlitchTimer());
                     for (Identifier id : POST_PROGRAMS) {
                         ShaderProgram pass = context.getShader(id);
-                        if (pass != null) applyWorldUniforms(pass, client.world);
+                        if (pass != null) {
+                            applyWorldUniforms(pass, client.world);
+                            // 与水面绘制阶段使用同一个有效性快照，禁止合成上一帧遗留的颜色。
+                            pass.setInt("PoolWaterReady", poolWaterReady ? 1 : 0);
+                        }
                     }
                     ShaderProgram shaderProgram = context.getShader(POST_VHS);
                     if (shaderProgram != null) {
@@ -548,6 +539,7 @@ public class SPBRevampedClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> {
             SkinWalkerAppearance.clear();
             ShadowMapRenderer.invalidate();
+            PoolSurface.invalidate();
             PreviousUniforms.reset();
             annina.render.DeepAtmosphere.reset(client);
         });
@@ -557,6 +549,7 @@ public class SPBRevampedClient implements ClientModInitializer {
             SkinWalkerAppearance.clear();
             annina.render.DeepAtmosphere.reset(client);
             ShadowMapRenderer.invalidate();
+            PoolSurface.invalidate();
             PreviousUniforms.reset();
             camera = null;
             ClientPlayerEntity player = client.player;
@@ -680,6 +673,7 @@ public class SPBRevampedClient implements ClientModInitializer {
         access.setInt("HasPoolShadow", ConfigStuff.enableShadows && ShadowMapRenderer.hasPoolShadow() ? 1 : 0);
         access.setInt("IsOceanRoom", world.getRegistryKey() == BackroomsLevels.LEVEL7_WORLD_KEY ? 1 : 0);
         access.setInt("IsKarst", world.getRegistryKey() == BackroomsLevels.LEVEL8_WORLD_KEY ? 1 : 0);
+        // 地形绘制早于水面捕获。保留池室专用的光照曲线及体积光，不能用附件是否就绪判断维度。
         access.setInt("HasPoolWater", world.getRegistryKey() == BackroomsLevels.POOLROOMS_WORLD_KEY ? 1 : 0);
         access.setInt("IsLevel324", world.getRegistryKey() == BackroomsLevels.LEVEL324_WORLD_KEY ? 1 : 0);
         access.setInt("IsInfiniteField", world.getRegistryKey() == BackroomsLevels.INFINITE_FIELD_WORLD_KEY ? 1 : 0);

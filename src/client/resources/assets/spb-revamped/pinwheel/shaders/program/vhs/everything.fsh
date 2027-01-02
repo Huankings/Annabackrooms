@@ -32,6 +32,7 @@ uniform int blackScreen;
 uniform int TogglePuddles;
 uniform int RenderProfile;
 uniform int HasPoolWater;
+uniform int PoolWaterReady;
 uniform int IsOceanRoom;
 uniform int IsKarst;
 uniform int IsLevel324;
@@ -231,8 +232,8 @@ void main() {
 		}
 		#endif
 
-        // 非池室时水面阶段不执行，不能读取上次进入池室的缓冲。
-        if (HasPoolWater != 0) color.rgb = blend(color, texture(WaterSampler, texCoord));
+        // 本帧已完成池室背景和水面标记后方可合成，资源重载及窗口切换时保留原版场景。
+        if (PoolWaterReady != 0) color.rgb = blend(color, texture(WaterSampler, texCoord));
 
 		//Do this after the water
 		#ifdef VOLUMETRIC_LIGHT

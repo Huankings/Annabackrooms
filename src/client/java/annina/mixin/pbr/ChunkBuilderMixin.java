@@ -16,6 +16,7 @@ public class ChunkBuilderMixin {
             target = "Lnet/minecraft/client/render/VertexFormats;POSITION_COLOR_TEXTURE_LIGHT_NORMAL:Lnet/minecraft/client/render/VertexFormat;"))
     private VertexFormat backrooms$terrainFormat(VertexFormat vanilla, @Local(argsOnly = true) RenderLayer layer) {
         if (layer == RenderLayers.getPbrLayer()) return VertexFormats.PBR;
+        if (layer == RenderLayers.POOL_SURFACE) return net.minecraft.client.render.VertexFormats.POSITION;
         if (layer == RenderLayer.getSolid() || layer == RenderLayer.getCutout()
                 || layer == RenderLayer.getCutoutMipped()) return VertexFormats.BLOCKS;
         return vanilla;

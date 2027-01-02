@@ -13,9 +13,13 @@
       "type": "framebuffer",
       "name": "minecraft:main:depth"
     },
-    "VanillaWater": {
+    "PoolSurface": {
       "type": "framebuffer",
-      "name": "minecraft:main"
+      "name": "spb-revamped:pool_surface"
+    },
+    "PoolDepth": {
+      "type": "framebuffer",
+      "name": "spb-revamped:pool_surface:depth"
     },
     "OpaqueDepth": {
       "type": "framebuffer",
